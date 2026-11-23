@@ -649,12 +649,18 @@
       return;
     }
 
-    const comparePrice = (prevPrice * currQty) / prevQty;
-    const rel = comparePrice !== 0 ? (currPrice / comparePrice) * 100 : 0;
-    const diff = rel - 100;
+    // 1. คำนวณราคาเปรียบเทียบตามสูตร
+    const rawComparePrice = (prevPrice * currQty) / prevQty;
+    
+    // 2. ปัดเศษราคาเปรียบเทียบเป็นทศนิยม 2 ตำแหน่ง
+    const comparePrice = Math.round(rawComparePrice * 100) / 100;
+
+    // 3. คำนวณค่า REL จากราคาเปรียบเทียบที่ปัดเศษแล้ว (15.11)
+    const rel = comparePrice !== 0 ? Math.round(((currPrice / comparePrice) * 100) * 100) / 100 : 0;
+    const diff = Math.round((rel - 100) * 100) / 100;
+    
     const prevUnitPrice = prevQty !== 0 ? prevPrice / prevQty : 0;
     const currUnitPrice = currQty !== 0 ? currPrice / currQty : 0;
-
 
     $('prevQtyText').textContent = nfQty.format(prevQty);
     $('currQtyText').textContent = nfQty.format(currQty);

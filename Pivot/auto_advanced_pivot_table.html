@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoPivot — Smart Analytics & Spatial Pivot Studio</title>
+    
+    <!-- Google Fonts: Inter & Noto Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- SheetJS (XLSX) for Excel/CSV Import & Export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    
+    <!-- Chart.js for Smooth Apple-style Visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Inter', '"Noto Sans Thai"', 'sans-serif'],
+                    },
+                    colors: {
+                        apple: {
+                            bg: '#F5F5F7',
+                            card: '#FFFFFF',
+                            ink: '#1D1D1F',
+                            secondary: '#6E6E73',
+                            muted: '#86868B',
+                            blue: '#0071E3',
+                            blueHover: '#0077ED',
+                            green: '#34C759',
+                            amber: '#FF9F0A',
+                            indigo: '#5856D6',
+                            red: '#FF3B30'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body {
+            background-color: #F5F5F7;
+            color: #1D1D1F;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Frosted Glass Sticky Navigation */
+        .apple-glass {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        /* Apple Bento Card */
+        .bento-card {
+            background: #FFFFFF;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.035);
+            transition: transform 0.35s var(--spring-ease), box-shadow 0.35s var(--spring-ease);
+        }
+
+        /* Tactile Spring Button & Pill */
+        .spring-btn {
+            transition: transform 0.25s var(--spring-ease), background-color 0.2s ease, box-shadow 0.25s var(--spring-ease), border-color 0.2s ease;
+        }
+        .spring-btn:hover {
+            transform: translateY(-1px);
+        }
+        .spring-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Pill Pop-in Animation */
+        @keyframes pillPop {
+            0% { opacity: 0; transform: scale(0.9) translateY(4px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .pill-animate {
+            animation: pillPop 0.28s var(--spring-ease) forwards;
+        }
+
+        /* Drag & Drop Active Highlight */
+        .drop-zone {
+            transition: background-color 0.25s var(--spring-ease), border-color 0.25s var(--spring-ease), box-shadow 0.25s var(--spring-ease);
+        }
+        .drop-zone-active {
+            border-color: #0071E3 !important;
+            background-color: rgba(0, 113, 227, 0.07) !important;
+            box-shadow: inset 0 0 0 1.5px rgba(0, 113, 227, 0.35);
+        }
+
+        /* Subtle Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.16);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.28);
+        }
+
+        /* Sticky Pivot Headers & First Column */
+        .pivot-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .pivot-table tbody td.sticky-col,
+        .pivot-table thead th.sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 15;
+        }
+        .pivot-table thead th.sticky-col {
+            z-index: 25;
+        }
+
+        /* Apple Segmented Control */
+        .segmented-pill {
+            background: rgba(118, 118, 128, 0.12);
+            padding: 3px;
+            border-radius: 12px;
+        }
+        .segmented-btn {
+            border-radius: 9px;
+            transition: all 0.25s var(--spring-ease);
+        }
+        .segmented-btn.active {
+            background: #FFFFFF;
+            color: #1D1D1F;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 0 1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#0071E3] selection:text-white">
+
+    <!-- Apple Dynamic Island-style Toast Container -->
+    <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+    <!-- Frosted Glass Top Navigation Bar -->
+    <header class="apple-glass sticky top-0 z-30">
+        <div class="max-w-[1760px] mx-auto px-4 sm:px-7 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-b from-[#1D1D1F] to-[#3A3A3C] flex items-center justify-center text-white shadow-sm shrink-0">
+                    <i class="fa-solid fa-table-cells-large text-sm"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h1 class="text-[19px] font-semibold tracking-tight text-[#1D1D1F]">
+                            AutoPivot
+                        </h1>
+                        <span id="dataset-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#F5F5F7] text-[#6E6E73] border border-black/[0.06]">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#34C759]"></span>
+                            <span id="dataset-name">Apple_Store_TH_2026.xlsx</span>
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-[#86868B] hidden md:block">
+                        ตัวกรอง (มุมซ้ายบน) • คอลัมน์ (ด้านบน) • แถว (ด้านซ้าย) • ค่าคำนวณ (ด้านล่าง)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2 flex-wrap justify-end">
+                <button onclick="autoGeneratePivot(true)" class="spring-btn px-4 py-2 text-xs font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] rounded-full shadow-xs flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-wand-magic-sparkles text-[11px]"></i>
+                    <span>Auto Pivot</span>
+                </button>
+
+                <button onclick="openCalcFieldModal()" class="spring-btn px-3.5 py-2 text-xs font-medium text-[#1D1D1F] bg-[#F5F5F7] hover:bg-[#EBEBF0] rounded-full flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-function text-[#5856D6] text-[11px]"></i>
+                    <span class="hidden sm:inline">+ สูตรคำนวณ</span>
+                </button>
+
+                <div class="h-4 w-px bg-black/10 hidden sm:block mx-0.5"></div>
+
+                <button onclick="loadSampleData()" class="spring-btn px-3.5 py-2 text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/[0.04] rounded-full flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-rotate text-[11px]"></i>
+                    <span class="hidden md:inline">ข้อมูลตัวอย่าง</span>
+                </button>
+
+                <label class="spring-btn cursor-pointer px-3.5 py-2 text-xs font-medium text-[#1D1D1F] bg-white border border-black/10 hover:border-black/20 rounded-full shadow-2xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-up-from-bracket text-[#0071E3] text-[11px]"></i>
+                    <span>นำเข้า Excel / CSV</span>
+                    <input type="file" id="file-upload" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileUpload(event)">
+                </label>
+
+                <div class="inline-flex items-center bg-[#F5F5F7] p-0.5 rounded-full border border-black/[0.06]">
+                    <button onclick="exportPivot('xlsx')" class="spring-btn px-3 py-1.5 text-[11px] font-semibold text-[#1D1D1F] hover:bg-white rounded-full transition cursor-pointer" title="ส่งออก Excel">
+                        .xlsx
+                    </button>
+                    <button onclick="exportPivot('csv')" class="spring-btn px-3 py-1.5 text-[11px] font-medium text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-white rounded-full transition cursor-pointer" title="ส่งออก CSV">
+                        .csv
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-[1760px] w-full mx-auto px-4 sm:px-7 py-6 flex flex-col gap-6">
+
+        <!-- TOP BENTO KPI STRIP (3 Clean Apple Cards) -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- KPI 1: Primary Metric Total -->
+            <div class="bento-card p-5 flex items-center justify-between">
+                <div class="min-w-0">
+                    <div id="kpi-1-label" class="text-xs font-medium text-[#6E6E73] mb-1 truncate">
+                        ผลรวมยอดขายทั้งหมด
+                    </div>
+                    <div id="kpi-1-value" class="text-[28px] sm:text-[32px] font-semibold tracking-tight text-[#1D1D1F] tabular-nums leading-tight truncate">
+                        0
+                    </div>
+                    <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#0071E3]/10 text-[#0071E3]">
+                        <i class="fa-solid fa-chart-simple text-[10px]"></i>
+                        <span id="kpi-1-sub">ตัวชี้วัดหลัก</span>
+                    </div>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-[#F5F5F7] flex items-center justify-center text-[#0071E3] shrink-0">
+                    <i class="fa-solid fa-baht-sign text-lg"></i>
+                </div>
+            </div>
+
+            <!-- KPI 2: Filtered Record Coverage -->
+            <div class="bento-card p-5 flex items-center justify-between">
+                <div class="min-w-0">
+                    <div class="text-xs font-medium text-[#6E6E73] mb-1">
+                        จำนวนรายการที่ประมวลผล
+                    </div>
+                    <div id="kpi-2-value" class="text-[28px] sm:text-[32px] font-semibold tracking-tight text-[#1D1D1F] tabular-nums leading-tight truncate">
+                        0
+                    </div>
+                    <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#34C759]/12 text-[#248A3D]">
+                        <i class="fa-solid fa-check-circle text-[10px]"></i>
+                        <span id="kpi-2-sub">100% ของข้อมูลทั้งหมด</span>
+                    </div>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-[#F5F5F7] flex items-center justify-center text-[#34C759] shrink-0">
+                    <i class="fa-solid fa-layer-group text-lg"></i>
+                </div>
+            </div>
+
+            <!-- KPI 3: Top Performing Segment -->
+            <div class="bento-card p-5 flex items-center justify-between">
+                <div class="min-w-0">
+                    <div class="text-xs font-medium text-[#6E6E73] mb-1">
+                        กลุ่มที่ทำผลงานสูงสุด (Top Segment)
+                    </div>
+                    <div id="kpi-3-value" class="text-[24px] sm:text-[26px] font-semibold tracking-tight text-[#1D1D1F] leading-tight truncate">
+                        -
+                    </div>
+                    <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#5856D6]/10 text-[#5856D6] tabular-nums">
+                        <i class="fa-solid fa-trophy text-[10px]"></i>
+                        <span id="kpi-3-sub">สัดส่วน 0%</span>
+                    </div>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-[#F5F5F7] flex items-center justify-center text-[#5856D6] shrink-0">
+                    <i class="fa-solid fa-sparkles text-lg"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN SPATIAL WORKSPACE: Sidebar + Spatial Pivot Matrix -->
+        <div class="flex flex-col lg:flex-row gap-5 items-start">
+
+            <!-- LEFT SIDEBAR: Apple Bento Fields Palette (260px) -->
+            <aside class="w-full lg:w-[270px] shrink-0 bento-card flex flex-col overflow-hidden lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)]">
+                <div class="p-4 border-b border-black/[0.06]">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-semibold text-[#1D1D1F] tracking-tight">
+                            ฟิลด์ข้อมูล (Fields)
+                        </h2>
+                        <span id="field-stats-badge" class="text-[11px] font-semibold text-[#6E6E73] bg-[#F5F5F7] px-2.5 py-0.5 rounded-full tabular-nums">
+                            0
+                        </span>
+                    </div>
+                    <!-- Apple Rounded Pill Search -->
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass text-[#86868B] text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="field-search" oninput="filterFieldPalette(this.value)" placeholder="ค้นหาฟิลด์..." class="w-full pl-8 pr-3 py-2 text-xs text-[#1D1D1F] placeholder-[#86868B] bg-[#F5F5F7] rounded-[10px] border border-transparent focus:bg-white focus:border-[#0071E3] focus:outline-none transition">
+                    </div>
+                </div>
+
+                <!-- Micro Legend -->
+                <div class="px-4 py-2 bg-[#F5F5F7]/60 border-b border-black/[0.05] text-[11px] text-[#86868B] flex items-center justify-between">
+                    <span>ลากวาง หรือกดปุ่มลัด</span>
+                    <span class="font-medium text-[#6E6E73]">กรอง • แถว • บน • Σ</span>
+                </div>
+
+                <!-- Scrollable Fields List -->
+                <div id="available-fields" class="p-3 flex flex-col gap-1.5 overflow-y-auto flex-1">
+                    <!-- Field pills injected via JS -->
+                </div>
+
+                <!-- Footer Metadata -->
+                <div class="px-4 py-3 border-t border-black/[0.06] bg-[#F5F5F7]/40 text-xs text-[#6E6E73] flex items-center justify-between">
+                    <span>ทั้งหมด <strong id="total-rows-count" class="font-semibold text-[#1D1D1F] tabular-nums">0</strong> แถว</span>
+                    <button onclick="openCalcFieldModal()" class="text-[11px] font-medium text-[#0071E3] hover:underline cursor-pointer">+ สูตร fx</button>
+                </div>
+            </aside>
+
+            <!-- RIGHT SPATIAL PIVOT MATRIX CANVAS -->
+            <section class="flex-1 min-w-0 w-full bento-card p-4 sm:p-6 flex flex-col gap-4">
+
+                <!-- Toolbar & Apple Segmented Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-black/[0.06]">
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-base sm:text-lg font-semibold tracking-tight text-[#1D1D1F]">
+                            ตารางวิเคราะห์เชิงพื้นที่
+                        </h2>
+                        <div class="hidden sm:flex items-center gap-1">
+                            <button onclick="expandCollapseAll(true)" class="spring-btn px-2.5 py-1 text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] bg-[#F5F5F7] rounded-lg cursor-pointer">
+                                ขยายทั้งหมด
+                            </button>
+                            <button onclick="expandCollapseAll(false)" class="spring-btn px-2.5 py-1 text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] bg-[#F5F5F7] rounded-lg cursor-pointer">
+                                ย่อทั้งหมด
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Display Controls: Subtotals Toggle + Formatting Segmented Control -->
+                    <div class="flex flex-wrap items-center gap-3 text-xs">
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-[#6E6E73] hover:text-[#1D1D1F] font-medium select-none">
+                            <input type="checkbox" id="opt-subtotals" checked onchange="renderPivot()" class="w-4 h-4 rounded accent-[#0071E3] cursor-pointer">
+                            <span>ผลรวมย่อย</span>
+                        </label>
+
+                        <div class="segmented-pill inline-flex items-center text-[11px] font-medium text-[#6E6E73]" id="format-segmented">
+                            <button onclick="setFormattingMode('none')" data-mode="none" class="segmented-btn px-2.5 py-1 cursor-pointer">ปกติ</button>
+                            <button onclick="setFormattingMode('heatmap')" data-mode="heatmap" class="segmented-btn active px-2.5 py-1 cursor-pointer">เฉดสี</button>
+                            <button onclick="setFormattingMode('databars')" data-mode="databars" class="segmented-btn px-2.5 py-1 cursor-pointer">แถบกราฟ</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SPATIAL 2x2 PIVOT MATRIX GRID -->
+                <div class="grid grid-cols-1 md:grid-cols-[235px_1fr] gap-3.5 items-stretch">
+
+                    <!-- 1. TOP-LEFT CORNER: FILTERS (ตัวกรอง - มุมซ้ายบน) -->
+                    <div class="rounded-2xl border border-dashed border-[#FF9F0A]/45 bg-[#FF9F0A]/[0.05] p-3 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-[#B26A00] flex items-center gap-1.5">
+                                <i class="fa-solid fa-filter text-[#FF9F0A] text-[11px]"></i>
+                                <span>ตัวกรอง (Filters)</span>
+                            </span>
+                            <button onclick="clearZone('filters')" class="text-[11px] text-[#86868B] hover:text-[#FF3B30] font-medium transition cursor-pointer">ล้าง</button>
+                        </div>
+                        <div id="zone-filters" data-zone="filters" class="drop-zone flex-1 min-h-[70px] rounded-xl p-1 flex flex-col gap-2 justify-center">
+                            <!-- Filter chips + inline dropdowns injected here -->
+                        </div>
+                    </div>
+
+                    <!-- 2. TOP BAR: COLUMNS (คอลัมน์ - วางไว้ด้านบนตาราง) -->
+                    <div class="rounded-2xl border border-dashed border-[#0071E3]/40 bg-[#0071E3]/[0.04] p-3 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-[#0071E3] flex items-center gap-1.5">
+                                <i class="fa-solid fa-table-columns text-[11px]"></i>
+                                <span>คอลัมน์ (Columns — แบ่งหัวตารางแนวนอน)</span>
+                            </span>
+                            <button onclick="clearZone('cols')" class="text-[11px] text-[#86868B] hover:text-[#FF3B30] font-medium transition cursor-pointer">ล้าง</button>
+                        </div>
+                        <div id="zone-cols" data-zone="cols" class="drop-zone flex-1 min-h-[70px] rounded-xl p-1 flex flex-wrap items-center gap-2">
+                            <!-- Column pills injected here -->
+                        </div>
+                    </div>
+
+                    <!-- 3. LEFT PANEL: ROWS (แถว - วางไว้ด้านซ้ายของตาราง) -->
+                    <div class="rounded-2xl border border-dashed border-[#34C759]/45 bg-[#34C759]/[0.05] p-3 flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-[#248A3D] flex items-center gap-1.5">
+                                <i class="fa-solid fa-bars-staggered text-[#34C759] text-[11px]"></i>
+                                <span>แถว (Rows — จัดกลุ่มแนวตั้ง)</span>
+                            </span>
+                            <button onclick="clearZone('rows')" class="text-[11px] text-[#86868B] hover:text-[#FF3B30] font-medium transition cursor-pointer">ล้าง</button>
+                        </div>
+                        <div id="zone-rows" data-zone="rows" class="drop-zone flex-1 min-h-[240px] rounded-xl p-1 flex flex-col gap-2">
+                            <!-- Row pills injected here -->
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-[#34C759]/15 text-[11px] text-[#6E6E73] flex items-center gap-1.5">
+                            <i class="fa-solid fa-layer-group text-[#34C759]"></i>
+                            <span>จัดลำดับชั้นข้อมูลจากบนลงล่าง</span>
+                        </div>
+                    </div>
+
+                    <!-- 4. CENTER: LIVE PIVOT TABLE -->
+                    <div class="rounded-2xl border border-black/[0.08] bg-white overflow-hidden flex flex-col min-w-0 shadow-2xs">
+                        <div class="overflow-x-auto max-h-[480px] flex-1 relative">
+                            <table id="pivot-table" class="pivot-table w-full text-[13px] text-left border-collapse">
+                                <!-- Dynamic Apple-styled Pivot Table rendered here -->
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 5. BOTTOM BAR: VALUES / METRICS (ค่าคำนวณ - วางไว้ด้านล่างสุดของตาราง) -->
+                <div class="rounded-2xl border border-dashed border-[#5856D6]/40 bg-[#5856D6]/[0.04] p-3.5 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-[#5856D6] flex items-center gap-1.5">
+                            <i class="fa-solid fa-calculator text-[11px]"></i>
+                            <span>ค่าคำนวณ (Values — ตัวเลขสรุปผลในตาราง)</span>
+                        </span>
+                        <div class="flex items-center gap-3">
+                            <button onclick="openCalcFieldModal()" class="text-xs font-medium text-[#0071E3] hover:underline flex items-center gap-1 cursor-pointer">
+                                <i class="fa-solid fa-plus text-[10px]"></i> เพิ่มสูตรคำนวณ
+                            </button>
+                            <button onclick="clearZone('values')" class="text-[11px] text-[#86868B] hover:text-[#FF3B30] font-medium transition cursor-pointer">ล้าง</button>
+                        </div>
+                    </div>
+                    <div id="zone-values" data-zone="values" class="drop-zone min-h-[54px] rounded-xl p-1 flex flex-wrap items-center gap-2">
+                        <!-- Metric value cards injected here -->
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- BOTTOM ANALYTICS & RAW DATA SECTION (Segmented View Switcher) -->
+        <section class="bento-card p-5 sm:p-6 flex flex-col gap-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-black/[0.06]">
+                <div class="segmented-pill inline-flex items-center text-xs font-medium text-[#6E6E73]">
+                    <button onclick="switchBottomTab('chart')" id="tab-btn-chart" class="segmented-btn active px-4 py-1.5 flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-chart-column text-[#0071E3]"></i>
+                        <span>กราฟวิเคราะห์อัตโนมัติ (Visual Analytics)</span>
+                    </button>
+                    <button onclick="switchBottomTab('raw')" id="tab-btn-raw" class="segmented-btn px-4 py-1.5 flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-table text-[#6E6E73]"></i>
+                        <span>ข้อมูลดิบ (Raw Dataset)</span>
+                    </button>
+                </div>
+
+                <!-- Chart Type Segmented Control -->
+                <div id="chart-controls" class="segmented-pill inline-flex items-center text-[11px] font-medium text-[#6E6E73]">
+                    <button onclick="setChartType('bar')" data-type="bar" class="chart-type-btn segmented-btn active px-3 py-1 cursor-pointer">แท่ง (Bar)</button>
+                    <button onclick="setChartType('stacked')" data-type="stacked" class="chart-type-btn segmented-btn px-3 py-1 cursor-pointer">แท่งซ้อน (Stacked)</button>
+                    <button onclick="setChartType('area')" data-type="area" class="chart-type-btn segmented-btn px-3 py-1 cursor-pointer">เส้นพื้นที่ (Area)</button>
+                    <button onclick="setChartType('doughnut')" data-type="doughnut" class="chart-type-btn segmented-btn px-3 py-1 cursor-pointer">วงแหวน (Ring)</button>
+                </div>
+            </div>
+
+            <!-- Chart View -->
+            <div id="panel-chart" class="w-full h-72 sm:h-80 relative">
+                <canvas id="pivot-chart"></canvas>
+            </div>
+
+            <!-- Raw Data View -->
+            <div id="panel-raw" class="hidden flex flex-col gap-3">
+                <div class="flex items-center justify-between text-xs text-[#6E6E73]">
+                    <span>แสดงตัวอย่างข้อมูลดิบ 50 แถวแรก (รวมคอลัมน์สูตรคำนวณที่สร้างเพิ่ม)</span>
+                    <span id="raw-summary-badge" class="font-medium text-[#1D1D1F] tabular-nums"></span>
+                </div>
+                <div class="overflow-x-auto max-h-72 rounded-2xl border border-black/[0.08]">
+                    <table class="w-full text-left border-collapse text-xs tabular-nums" id="raw-data-table">
+                        <thead class="bg-[#F5F5F7] text-[#6E6E73] sticky top-0 border-b border-black/[0.08]"></thead>
+                        <tbody class="divide-y divide-black/[0.05] text-[#1D1D1F] bg-white"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Apple Sheet Modal for Calculated Fields -->
+    <div id="calc-modal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-md flex items-center justify-center p-4 transition-opacity">
+        <div class="bg-white rounded-[24px] max-w-md w-full border border-black/[0.08] shadow-2xl overflow-hidden pill-animate">
+            <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between">
+                <h3 class="font-semibold text-[#1D1D1F] flex items-center gap-2 text-base">
+                    <span class="w-7 h-7 rounded-lg bg-[#5856D6]/10 text-[#5856D6] flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-function"></i>
+                    </span>
+                    <span>สร้างสูตรคำนวณใหม่</span>
+                </h3>
+                <button onclick="closeCalcFieldModal()" class="w-7 h-7 rounded-full bg-[#F5F5F7] hover:bg-black/10 text-[#6E6E73] flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 flex flex-col gap-4">
+                <div>
+                    <label class="block text-xs font-medium text-[#6E6E73] mb-1.5">ชื่อฟิลด์ใหม่</label>
+                    <input type="text" id="calc-name" placeholder="เช่น อัตรากำไร (%) หรือ กำไรต่อหน่วย" class="w-full px-3.5 py-2.5 text-sm text-[#1D1D1F] placeholder-[#86868B] bg-[#F5F5F7] rounded-xl border border-transparent focus:bg-white focus:border-[#0071E3] focus:outline-none transition">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-medium text-[#6E6E73]">สูตรคำนวณ (Formula)</label>
+                        <span class="text-[11px] text-[#86868B]">คลิกฟิลด์ด้านล่างเพื่อแทรก</span>
+                    </div>
+                    <input type="text" id="calc-formula" placeholder="เช่น ([กำไร] / [ยอดขาย]) * 100" class="w-full px-3.5 py-2.5 text-sm font-mono text-[#0071E3] placeholder-[#86868B] bg-[#F5F5F7] rounded-xl border border-transparent focus:bg-white focus:border-[#0071E3] focus:outline-none transition">
+                </div>
+
+                <div>
+                    <span class="block text-xs font-medium text-[#6E6E73] mb-2">ฟิลด์ตัวเลขที่เลือกใช้ได้:</span>
+                    <div id="calc-available-fields" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-3 bg-[#F5F5F7] rounded-xl"></div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-[#F5F5F7]/60 border-t border-black/[0.06] flex justify-end gap-2">
+                <button onclick="closeCalcFieldModal()" class="spring-btn px-4 py-2 text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] rounded-full cursor-pointer">ยกเลิก</button>
+                <button onclick="addCalculatedField()" class="spring-btn px-5 py-2 text-xs font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] rounded-full shadow-xs cursor-pointer">บันทึกสูตร</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // 1. STATE MANAGEMENT
+        // ==========================================
+        let rawData = [];
+        let computedData = [];
+        let fieldsMeta = [];            // [{ name, type: 'number'|'string', isCalc: bool, formula: string }]
+        let searchQuery = '';
+
+        let pivotConfig = {
+            filters: [],                // Top-Left Corner
+            rows: [],                   // Left Panel
+            cols: [],                   // Top Bar
+            values: []                  // Bottom Bar [{ field: 'ยอดขาย', agg: 'sum' }]
+        };
+
+        let activeFilterValues = {};
+        let collapsedGroups = new Set();
+        let formattingMode = 'heatmap';
+        let currentChartType = 'bar';
+        let chartInstance = null;
+        let lastExportMatrix = [];
+
+        // ==========================================
+        // 2. APPLE DYNAMIC ISLAND TOAST
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const icons = {
+                success: '<span class="w-5 h-5 rounded-full bg-[#34C759]/20 text-[#34C759] flex items-center justify-center"><i class="fa-solid fa-check text-[10px]"></i></span>',
+                error: '<span class="w-5 h-5 rounded-full bg-[#FF3B30]/20 text-[#FF3B30] flex items-center justify-center"><i class="fa-solid fa-exclamation text-[10px]"></i></span>',
+                info: '<span class="w-5 h-5 rounded-full bg-[#0071E3]/25 text-[#5AC8FA] flex items-center justify-center"><i class="fa-solid fa-sparkles text-[10px]"></i></span>'
+            };
+
+            toast.className = 'bg-[#1D1D1F]/92 backdrop-blur-md text-white px-4 py-2.5 rounded-full shadow-xl text-xs font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-3 opacity-0 pointer-events-auto border border-white/10';
+            toast.innerHTML = `${icons[type] || icons.info}<span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-3', 'opacity-0'));
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ==========================================
+        // 3. DATA LOADING (Sample & Excel/CSV)
+        // ==========================================
+        function loadSampleData() {
+            const regions = ['กรุงเทพฯ', 'ภาคเหนือ', 'ภาคอีสาน', 'ภาคใต้'];
+            const categories = ['Mac & คอมพิวเตอร์', 'iPad & แท็บเล็ต', 'iPhone & สมาร์ตโฟน', 'อุปกรณ์เสริม'];
+            const channels = ['Apple Store ออนไลน์', 'หน้าร้านสาขา', 'ตัวแทนจำหน่าย'];
+            const quarters = ['Q1', 'Q2', 'Q3', 'Q4'];
+
+            const sample = [];
+            for (let i = 0; i < 120; i++) {
+                const region = regions[i % regions.length];
+                const category = categories[Math.floor((i * 3) % categories.length)];
+                const channel = channels[(i + Math.floor(i / 4)) % channels.length];
+                const quarter = quarters[Math.floor(i / 30) % quarters.length];
+
+                const basePrice = category.includes('Mac') ? 42900 :
+                                  category.includes('iPhone') ? 32900 :
+                                  category.includes('iPad') ? 21900 : 4900;
+                
+                const qty = Math.floor(Math.random() * 5) + 1;
+                const sales = Math.round((basePrice * qty * (0.9 + Math.random() * 0.25)) / 100) * 100;
+                const cost = Math.round(sales * (0.62 + Math.random() * 0.14));
+                const profit = sales - cost;
+
+                sample.push({
+                    'ภูมิภาค': region,
+                    'หมวดหมู่สินค้า': category,
+                    'ช่องทางขาย': channel,
+                    'ไตรมาส': quarter,
+                    'จำนวนหน่วย': qty,
+                    'ยอดขาย': sales,
+                    'ต้นทุน': cost,
+                    'กำไร': profit
+                });
+            }
+
+            initializeDataset(sample, 'Apple_Retail_TH_2026.xlsx');
+            showToast('พร้อมใช้งาน — จัดตาราง Pivot อัตโนมัติแล้ว', 'success');
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+                    if (!jsonData || jsonData.length === 0) {
+                        showToast('ไม่พบข้อมูลในไฟล์ที่อัปโหลด', 'error');
+                        return;
+                    }
+
+                    initializeDataset(jsonData, file.name);
+                    showToast(`นำเข้า "${file.name}" (${jsonData.length} แถว) สำเร็จ`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('ไม่สามารถอ่านไฟล์ได้ กรุณาตรวจสอบรูปแบบไฟล์', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            event.target.value = '';
+        }
+
+        function initializeDataset(data, fileName) {
+            rawData = data;
+            activeFilterValues = {};
+            collapsedGroups.clear();
+
+            const keys = Object.keys(data[0]);
+            fieldsMeta = keys.map(key => {
+                let numCount = 0;
+                let validCount = 0;
+                for (let i = 0; i < Math.min(data.length, 50); i++) {
+                    const val = data[i][key];
+                    if (val !== '' && val !== null && val !== undefined) {
+                        validCount++;
+                        if (typeof val === 'number' || (!isNaN(parseFloat(val)) && isFinite(val))) {
+                            numCount++;
+                        }
+                    }
+                }
+                const isNumeric = validCount > 0 && (numCount / validCount) >= 0.8;
+                return {
+                    name: key,
+                    type: isNumeric ? 'number' : 'string',
+                    isCalc: false,
+                    formula: ''
+                };
+            });
+
+            rawData = rawData.map(row => {
+                const cleanRow = { ...row };
+                fieldsMeta.forEach(f => {
+                    if (f.type === 'number') {
+                        const parsed = parseFloat(String(cleanRow[f.name]).replace(/,/g, ''));
+                        cleanRow[f.name] = isNaN(parsed) ? 0 : parsed;
+                    } else {
+                        cleanRow[f.name] = cleanRow[f.name] === '' || cleanRow[f.name] === null ? '(ว่าง)' : String(cleanRow[f.name]);
+                    }
+                });
+                return cleanRow;
+            });
+
+            recomputeData();
+
+            document.getElementById('dataset-name').textContent = fileName;
+            document.getElementById('total-rows-count').textContent = rawData.length.toLocaleString();
+            document.getElementById('field-stats-badge').textContent = fieldsMeta.length;
+
+            renderRawDataTable();
+            autoGeneratePivot(false);
+        }
+
+        function recomputeData() {
+            const calcFields = fieldsMeta.filter(f => f.isCalc);
+            computedData = rawData.map(row => {
+                const newRow = { ...row };
+                calcFields.forEach(cf => {
+                    newRow[cf.name] = evaluateFormulaForRow(cf.formula, newRow);
+                });
+                return newRow;
+            });
+        }
+
+        // ==========================================
+        // 4. INTELLIGENT AUTO PIVOT GENERATOR
+        // ==========================================
+        function autoGeneratePivot(notify = true) {
+            if (!fieldsMeta.length) return;
+
+            const dimensions = fieldsMeta.filter(f => f.type === 'string');
+            const metrics = fieldsMeta.filter(f => f.type === 'number');
+
+            const dimStats = dimensions.map(d => {
+                const uniqueCount = new Set(computedData.map(r => r[d.name])).size;
+                return { ...d, uniqueCount };
+            }).sort((a, b) => {
+                const aScore = (a.uniqueCount >= 2 && a.uniqueCount <= 20) ? 0 : 100 + a.uniqueCount;
+                const bScore = (b.uniqueCount >= 2 && b.uniqueCount <= 20) ? 0 : 100 + b.uniqueCount;
+                return aScore - bScore;
+            });
+
+            pivotConfig = { filters: [], rows: [], cols: [], values: [] };
+
+            // 1. Place top 2 dimensions into Left Rows
+            if (dimStats.length >= 1) pivotConfig.rows.push(dimStats[0].name);
+            if (dimStats.length >= 2) pivotConfig.rows.push(dimStats[1].name);
+
+            // 2. Place 3rd dimension into Top Columns
+            if (dimStats.length >= 3 && dimStats[2].uniqueCount <= 10) {
+                pivotConfig.cols.push(dimStats[2].name);
+            }
+
+            // 3. Place 4th dimension into Top-Left Filter
+            if (dimStats.length >= 4) {
+                pivotConfig.filters.push(dimStats[3].name);
+            }
+
+            // 4. Place primary metric into Bottom Values
+            const preferredMetrics = metrics.filter(m => !/id|รหัส|ปี|year/i.test(m.name));
+            const chosenMetrics = preferredMetrics.length > 0 ? preferredMetrics : metrics;
+
+            if (chosenMetrics.length >= 1) {
+                pivotConfig.values.push({ field: chosenMetrics[0].name, agg: 'sum' });
+            }
+            if (chosenMetrics.length >= 2 && pivotConfig.cols.length === 0) {
+                pivotConfig.values.push({ field: chosenMetrics[1].name, agg: 'sum' });
+            }
+            if (pivotConfig.values.length === 0 && fieldsMeta.length > 0) {
+                pivotConfig.values.push({ field: fieldsMeta[0].name, agg: 'count' });
+            }
+
+            collapsedGroups.clear();
+            renderAllZones();
+            renderPivot();
+            if (notify) showToast('จัดโครงสร้าง Pivot Table อัตโนมัติแล้ว', 'info');
+        }
+
+        // ==========================================
+        // 5. SPATIAL BUILDER UI & DRAG-AND-DROP
+        // ==========================================
+        function filterFieldPalette(query) {
+            searchQuery = query.trim().toLowerCase();
+            renderFieldPalette();
+        }
+
+        function renderAllZones() {
+            renderFieldPalette();
+            renderFiltersZone();
+            renderColsZone();
+            renderRowsZone();
+            renderValuesZone();
+        }
+
+        function renderFieldPalette() {
+            const pool = document.getElementById('available-fields');
+            const filtered = fieldsMeta.filter(f => f.name.toLowerCase().includes(searchQuery));
+
+            if (filtered.length === 0) {
+                pool.innerHTML = `<div class="text-xs text-[#86868B] text-center py-6">ไม่พบฟิลด์ที่ค้นหา</div>`;
+                return;
+            }
+
+            pool.innerHTML = filtered.map(f => {
+                const badge = f.isCalc
+                    ? `<span class="px-1.5 py-0.5 rounded-md bg-[#5856D6]/12 text-[#5856D6] font-mono text-[10px] font-semibold">fx</span>`
+                    : f.type === 'number'
+                        ? `<span class="px-1.5 py-0.5 rounded-md bg-[#0071E3]/10 text-[#0071E3] font-mono text-[10px] font-semibold">123</span>`
+                        : `<span class="px-1.5 py-0.5 rounded-md bg-black/[0.05] text-[#6E6E73] font-mono text-[10px] font-semibold">abc</span>`;
+
+                return `
+                    <div draggable="true" ondragstart="handleDragStart(event, '${escapeAttr(f.name)}', null, null)"
+                         class="group flex items-center justify-between gap-2 p-2 bg-[#F5F5F7]/75 hover:bg-white border border-transparent hover:border-black/[0.08] hover:shadow-xs rounded-xl transition cursor-grab active:cursor-grabbing select-none">
+                        <div class="flex items-center gap-2 min-w-0">
+                            ${badge}
+                            <span class="text-xs font-medium text-[#1D1D1F] truncate" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
+                        </div>
+                        
+                        <!-- Quick Assign Spatial Pills -->
+                        <div class="flex items-center gap-1 opacity-75 group-hover:opacity-100 shrink-0">
+                            <button onclick="addFieldToZone('${escapeAttr(f.name)}', 'filters')" title="วางในตัวกรอง (มุมซ้ายบน)"
+                                    class="w-5 h-5 rounded-md bg-white hover:bg-[#FF9F0A] text-[#B26A00] hover:text-white border border-black/[0.06] text-[9px] transition flex items-center justify-center cursor-pointer">
+                                <i class="fa-solid fa-filter"></i>
+                            </button>
+                            <button onclick="addFieldToZone('${escapeAttr(f.name)}', 'rows')" title="วางในแถว (ซ้าย)"
+                                    class="px-1.5 h-5 rounded-md bg-white hover:bg-[#34C759] text-[#248A3D] hover:text-white border border-black/[0.06] text-[10px] font-medium transition flex items-center justify-center cursor-pointer">
+                                แถว
+                            </button>
+                            <button onclick="addFieldToZone('${escapeAttr(f.name)}', 'cols')" title="วางในคอลัมน์ (บน)"
+                                    class="px-1.5 h-5 rounded-md bg-white hover:bg-[#0071E3] text-[#0071E3] hover:text-white border border-black/[0.06] text-[10px] font-medium transition flex items-center justify-center cursor-pointer">
+                                บน
+                            </button>
+                            <button onclick="addFieldToZone('${escapeAttr(f.name)}', 'values')" title="วางในค่าคำนวณ (ล่าง)"
+                                    class="w-5 h-5 rounded-md bg-white hover:bg-[#5856D6] text-[#5856D6] hover:text-white border border-black/[0.06] text-[10px] font-semibold transition flex items-center justify-center cursor-pointer">
+                                Σ
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Zone 1: Top-Left Filters
+        function renderFiltersZone() {
+            const container = document.getElementById('zone-filters');
+            if (pivotConfig.filters.length === 0) {
+                container.innerHTML = `<div class="text-[11px] text-[#86868B] text-center py-2 pointer-events-none">ลากฟิลด์มาวางที่นี่เพื่อกรอง</div>`;
+                return;
+            }
+
+            container.innerHTML = pivotConfig.filters.map((field, idx) => {
+                const uniqueVals = Array.from(new Set(computedData.map(r => r[field]))).sort();
+                const selectedVal = activeFilterValues[field] || '__ALL__';
+
+                return `
+                    <div draggable="true" ondragstart="handleDragStart(event, '${escapeAttr(field)}', 'filters', ${idx})"
+                         class="pill-animate bg-white border border-[#FF9F0A]/35 rounded-xl px-2.5 py-2 shadow-2xs text-xs flex flex-col gap-1.5 cursor-grab">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-semibold text-[#1D1D1F] truncate text-[11px]">${escapeHtml(field)}</span>
+                            <button onclick="removeZoneItem('filters', ${idx})" class="text-[#86868B] hover:text-[#FF3B30] text-xs leading-none cursor-pointer">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <select onchange="applyFilter('${escapeAttr(field)}', this.value)"
+                                class="w-full bg-[#F5F5F7] rounded-lg px-2 py-1 text-[11px] font-medium text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#FF9F0A]/40 cursor-pointer">
+                            <option value="__ALL__" ${selectedVal === '__ALL__' ? 'selected' : ''}>ทั้งหมด (${uniqueVals.length})</option>
+                            ${uniqueVals.map(v => `<option value="${escapeAttr(v)}" ${selectedVal === String(v) ? 'selected' : ''}>${escapeHtml(v)}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Zone 2: Top Columns
+        function renderColsZone() {
+            const container = document.getElementById('zone-cols');
+            if (pivotConfig.cols.length === 0) {
+                container.innerHTML = `<div class="w-full text-xs text-[#86868B] text-center py-2 pointer-events-none">ลากฟิลด์มาวางด้านบนนี้ เพื่อแบ่งหัวตารางแนวนอน</div>`;
+                return;
+            }
+
+            container.innerHTML = pivotConfig.cols.map((field, idx) => `
+                <div draggable="true" ondragstart="handleDragStart(event, '${escapeAttr(field)}', 'cols', ${idx})"
+                     class="pill-animate spring-btn inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-[#0071E3]/25 text-[#1D1D1F] rounded-full text-xs font-medium shadow-2xs cursor-grab">
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3] text-[10px] font-semibold">C${idx + 1}</span>
+                    <span>${escapeHtml(field)}</span>
+                    <button onclick="removeZoneItem('cols', ${idx})" class="text-[#86868B] hover:text-[#FF3B30] ml-0.5 cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Zone 3: Left Rows
+        function renderRowsZone() {
+            const container = document.getElementById('zone-rows');
+            if (pivotConfig.rows.length === 0) {
+                container.innerHTML = `<div class="my-auto text-xs text-[#86868B] text-center px-2 py-6 pointer-events-none">ลากฟิลด์มาวางด้านซ้ายนี้ เพื่อจัดกลุ่มแถวในตาราง</div>`;
+                return;
+            }
+
+            container.innerHTML = pivotConfig.rows.map((field, idx) => `
+                <div draggable="true" ondragstart="handleDragStart(event, '${escapeAttr(field)}', 'rows', ${idx})"
+                     style="margin-left: ${Math.min(idx * 10, 24)}px"
+                     class="pill-animate spring-btn flex items-center justify-between gap-1.5 px-3 py-2 bg-white border border-[#34C759]/30 text-[#1D1D1F] rounded-xl text-xs font-medium shadow-2xs cursor-grab">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="px-1.5 py-0.5 rounded-md bg-[#34C759]/12 text-[#248A3D] text-[10px] font-semibold shrink-0">L${idx + 1}</span>
+                        <span class="truncate">${escapeHtml(field)}</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        ${idx > 0 ? `<button onclick="moveZoneItem('rows', ${idx}, -1)" class="text-[#86868B] hover:text-[#248A3D] px-0.5 cursor-pointer" title="เลื่อนขึ้น"><i class="fa-solid fa-arrow-up text-[10px]"></i></button>` : ''}
+                        ${idx < pivotConfig.rows.length - 1 ? `<button onclick="moveZoneItem('rows', ${idx}, 1)" class="text-[#86868B] hover:text-[#248A3D] px-0.5 cursor-pointer" title="เลื่อนลง"><i class="fa-solid fa-arrow-down text-[10px]"></i></button>` : ''}
+                        <button onclick="removeZoneItem('rows', ${idx})" class="text-[#86868B] hover:text-[#FF3B30] px-0.5 cursor-pointer">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Zone 4: Bottom Values Bar
+        function renderValuesZone() {
+            const container = document.getElementById('zone-values');
+            if (pivotConfig.values.length === 0) {
+                container.innerHTML = `<div class="w-full text-xs text-[#86868B] text-center py-2 pointer-events-none">ลากฟิลด์ตัวเลขมาวางด้านล่างนี้ เพื่อคำนวณผลรวม ค่าเฉลี่ย หรือนับจำนวน</div>`;
+                return;
+            }
+
+            container.innerHTML = pivotConfig.values.map((item, idx) => `
+                <div draggable="true" ondragstart="handleDragStart(event, '${escapeAttr(item.field)}', 'values', ${idx})"
+                     class="pill-animate spring-btn inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-[#5856D6]/25 rounded-full shadow-2xs text-xs cursor-grab">
+                    <span class="font-medium text-[#1D1D1F]">${escapeHtml(item.field)}</span>
+                    <select onchange="updateValueAgg(${idx}, this.value)"
+                            class="bg-[#5856D6]/10 text-[#5856D6] text-[11px] font-semibold rounded-full px-2.5 py-0.5 focus:outline-none cursor-pointer">
+                        <option value="sum" ${item.agg === 'sum' ? 'selected' : ''}>Sum</option>
+                        <option value="count" ${item.agg === 'count' ? 'selected' : ''}>Count</option>
+                        <option value="avg" ${item.agg === 'avg' ? 'selected' : ''}>Average</option>
+                        <option value="min" ${item.agg === 'min' ? 'selected' : ''}>Min</option>
+                        <option value="max" ${item.agg === 'max' ? 'selected' : ''}>Max</option>
+                        <option value="pct_grand" ${item.agg === 'pct_grand' ? 'selected' : ''}>% Total</option>
+                    </select>
+                    <button onclick="removeZoneItem('values', ${idx})" class="text-[#86868B] hover:text-[#FF3B30] ml-0.5 cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Drag & Drop State & Listeners
+        let dragContext = { field: null, sourceZone: null, sourceIndex: null };
+
+        function handleDragStart(e, fieldName, sourceZone, sourceIndex) {
+            dragContext = { field: fieldName, sourceZone, sourceIndex };
+            e.dataTransfer.setData('text/plain', fieldName);
+        }
+
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault();
+                zone.classList.add('drop-zone-active');
+            });
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drop-zone-active');
+            });
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('drop-zone-active');
+                const targetZone = zone.dataset.zone;
+                const fieldName = dragContext.field || e.dataTransfer.getData('text/plain');
+                if (!fieldName || !targetZone) return;
+
+                if (dragContext.sourceZone && dragContext.sourceZone !== targetZone) {
+                    if (dragContext.sourceZone === 'filters') delete activeFilterValues[fieldName];
+                    pivotConfig[dragContext.sourceZone].splice(dragContext.sourceIndex, 1);
+                }
+
+                addFieldToZone(fieldName, targetZone);
+                dragContext = { field: null, sourceZone: null, sourceIndex: null };
+            });
+        });
+
+        function addFieldToZone(fieldName, targetZone) {
+            if (targetZone === 'values') {
+                const meta = fieldsMeta.find(f => f.name === fieldName);
+                const defaultAgg = (meta && meta.type === 'number') ? 'sum' : 'count';
+                pivotConfig.values.push({ field: fieldName, agg: defaultAgg });
+            } else {
+                if (!pivotConfig[targetZone].includes(fieldName)) {
+                    pivotConfig[targetZone].push(fieldName);
+                }
+            }
+            renderAllZones();
+            renderPivot();
+        }
+
+        function removeZoneItem(zoneName, index) {
+            if (zoneName === 'filters') {
+                const removedField = pivotConfig.filters[index];
+                delete activeFilterValues[removedField];
+            }
+            pivotConfig[zoneName].splice(index, 1);
+            renderAllZones();
+            renderPivot();
+        }
+
+        function moveZoneItem(zoneName, index, direction) {
+            const arr = pivotConfig[zoneName];
+            const newIdx = index + direction;
+            if (newIdx < 0 || newIdx >= arr.length) return;
+            [arr[index], arr[newIdx]] = [arr[newIdx], arr[index]];
+            renderAllZones();
+            renderPivot();
+        }
+
+        function clearZone(zoneName) {
+            if (zoneName === 'filters') activeFilterValues = {};
+            pivotConfig[zoneName] = [];
+            renderAllZones();
+            renderPivot();
+        }
+
+        function updateValueAgg(index, newAgg) {
+            pivotConfig.values[index].agg = newAgg;
+            renderPivot();
+        }
+
+        function applyFilter(field, value) {
+            if (value === '__ALL__') {
+                delete activeFilterValues[field];
+            } else {
+                activeFilterValues[field] = value;
+            }
+            renderPivot();
+        }
+
+        // ==========================================
+        // 6. CALCULATED FIELDS MODAL
+        // ==========================================
+        function openCalcFieldModal() {
+            document.getElementById('calc-name').value = '';
+            document.getElementById('calc-formula').value = '';
+            
+            const numericFields = fieldsMeta.filter(f => f.type === 'number');
+            const container = document.getElementById('calc-available-fields');
+            container.innerHTML = numericFields.map(f => `
+                <button type="button" onclick="insertFieldToFormula('${escapeAttr(f.name)}')"
+                        class="spring-btn px-2.5 py-1 text-xs font-medium bg-white text-[#1D1D1F] border border-black/[0.08] rounded-lg hover:border-[#0071E3] hover:text-[#0071E3] cursor-pointer">
+                    [${escapeHtml(f.name)}]
+                </button>
+            `).join('');
+
+            document.getElementById('calc-modal').classList.remove('hidden');
+        }
+
+        function closeCalcFieldModal() {
+            document.getElementById('calc-modal').classList.add('hidden');
+        }
+
+        function insertFieldToFormula(fieldName) {
+            const input = document.getElementById('calc-formula');
+            input.value += `[${fieldName}] `;
+            input.focus();
+        }
+
+        function addCalculatedField() {
+            const name = document.getElementById('calc-name').value.trim();
+            const formula = document.getElementById('calc-formula').value.trim();
+
+            if (!name || !formula) {
+                showToast('กรุณากรอกชื่อฟิลด์และสูตรคำนวณให้ครบถ้วน', 'error');
+                return;
+            }
+            if (fieldsMeta.some(f => f.name === name)) {
+                showToast('ชื่อฟิลด์นี้มีอยู่แล้ว กรุณาใช้ชื่ออื่น', 'error');
+                return;
+            }
+
+            const testResult = evaluateFormulaForRow(formula, computedData[0] || {});
+            if (isNaN(testResult)) {
+                showToast('สูตรคำนวณไม่ถูกต้อง กรุณาตรวจสอบเครื่องหมาย [ชื่อฟิลด์]', 'error');
+                return;
+            }
+
+            fieldsMeta.push({ name, type: 'number', isCalc: true, formula });
+            recomputeData();
+            pivotConfig.values.push({ field: name, agg: 'sum' });
+            
+            closeCalcFieldModal();
+            renderRawDataTable();
+            renderAllZones();
+            renderPivot();
+            showToast(`สร้างสูตร "${name}" สำเร็จ`, 'success');
+        }
+
+        function evaluateFormulaForRow(formula, row) {
+            try {
+                let expr = formula.replace(/\[([^\]]+)\]/g, (_, fieldName) => {
+                    const val = parseFloat(row[fieldName]);
+                    return isNaN(val) ? 0 : val;
+                });
+                if (!/^[0-9+\-*/().\s]+$/.test(expr)) return NaN;
+                const result = Function(`"use strict"; return (${expr});`)();
+                return isFinite(result) ? result : 0;
+            } catch {
+                return NaN;
+            }
+        }
+
+        // ==========================================
+        // 7. PIVOT ENGINE, KPIs & APPLE TABLE RENDERER
+        // ==========================================
+        function setFormattingMode(mode) {
+            formattingMode = mode;
+            document.querySelectorAll('#format-segmented .segmented-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+            renderPivot();
+        }
+
+        function getFilteredData() {
+            return computedData.filter(row => {
+                for (const [field, targetVal] of Object.entries(activeFilterValues)) {
+                    if (String(row[field]) !== String(targetVal)) return false;
+                }
+                return true;
+            });
+        }
+
+        function aggregateValues(rows, field, aggType, grandTotalSum = 1) {
+            if (!rows || rows.length === 0) return 0;
+            if (aggType === 'count') return rows.length;
+
+            const nums = rows.map(r => Number(r[field]) || 0);
+            switch (aggType) {
+                case 'sum': return nums.reduce((a, b) => a + b, 0);
+                case 'avg': return nums.reduce((a, b) => a + b, 0) / nums.length;
+                case 'min': return Math.min(...nums);
+                case 'max': return Math.max(...nums);
+                case 'pct_grand':
+                    const s = nums.reduce((a, b) => a + b, 0);
+                    return grandTotalSum !== 0 ? (s / grandTotalSum) * 100 : 0;
+                default: return 0;
+            }
+        }
+
+        function formatMetricValue(val, aggType) {
+            if (val === null || val === undefined || isNaN(val)) return '-';
+            if (aggType === 'pct_grand') {
+                return val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+            }
+            if (aggType === 'count') {
+                return Math.round(val).toLocaleString();
+            }
+            return val.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
+        function getAggLabel(agg) {
+            const map = { sum: 'Sum', count: 'Count', avg: 'Avg', min: 'Min', max: 'Max', pct_grand: '% Total' };
+            return map[agg] || agg;
+        }
+
+        function renderPivot() {
+            const table = document.getElementById('pivot-table');
+            const filteredData = getFilteredData();
+            const showSubtotals = document.getElementById('opt-subtotals').checked;
+
+            const rowFields = pivotConfig.rows;
+            const colFields = pivotConfig.cols;
+            const valConfigs = pivotConfig.values.length > 0
+                ? pivotConfig.values
+                : [{ field: fieldsMeta[0]?.name || 'Count', agg: 'count' }];
+
+            let colKeys = ['__TOTAL__'];
+            if (colFields.length > 0) {
+                const colSet = new Set();
+                filteredData.forEach(r => colSet.add(colFields.map(cf => r[cf]).join(' | ')));
+                colKeys = Array.from(colSet).sort();
+            }
+
+            const grandFieldSums = {};
+            valConfigs.forEach(vc => {
+                grandFieldSums[vc.field] = filteredData.reduce((acc, r) => acc + (Number(r[vc.field]) || 0), 0);
+            });
+
+            function buildTree(rows, depth) {
+                if (depth >= rowFields.length) return [];
+                const field = rowFields[depth];
+                const groups = new Map();
+
+                rows.forEach(r => {
+                    const key = String(r[field]);
+                    if (!groups.has(key)) groups.set(key, []);
+                    groups.get(key).push(r);
+                });
+
+                return Array.from(groups.entries())
+                    .sort((a, b) => a[0].localeCompare(b[0], 'th'))
+                    .map(([label, groupRows]) => ({
+                        label,
+                        depth,
+                        rows: groupRows,
+                        children: buildTree(groupRows, depth + 1)
+                    }));
+            }
+
+            const rowTree = rowFields.length > 0 ? buildTree(filteredData, 0) : [{
+                label: 'สรุปรวมทั้งหมด',
+                depth: 0,
+                rows: filteredData,
+                children: []
+            }];
+
+            const displayRows = [];
+            const allNumericCells = [];
+
+            function computeRowCells(nodeRows) {
+                const cells = [];
+                colKeys.forEach(cKey => {
+                    const matchingRows = cKey === '__TOTAL__'
+                        ? nodeRows
+                        : nodeRows.filter(r => colFields.map(cf => r[cf]).join(' | ') === cKey);
+
+                    valConfigs.forEach(vc => {
+                        const val = aggregateValues(matchingRows, vc.field, vc.agg, grandFieldSums[vc.field]);
+                        cells.push({ val, agg: vc.agg, isRowTotal: false });
+                    });
+                });
+
+                if (colFields.length > 0) {
+                    valConfigs.forEach(vc => {
+                        const val = aggregateValues(nodeRows, vc.field, vc.agg, grandFieldSums[vc.field]);
+                        cells.push({ val, agg: vc.agg, isRowTotal: true });
+                    });
+                }
+                return cells;
+            }
+
+            function traverseTree(nodes, parentPath = '') {
+                nodes.forEach(node => {
+                    const nodePath = parentPath ? `${parentPath} > ${node.label}` : node.label;
+                    const hasChildren = node.children && node.children.length > 0;
+                    const isCollapsed = collapsedGroups.has(nodePath);
+                    const cells = computeRowCells(node.rows);
+
+                    if (!hasChildren) {
+                        cells.forEach(c => { if (!c.isRowTotal) allNumericCells.push(c.val); });
+                    }
+
+                    displayRows.push({
+                        type: hasChildren ? 'group' : 'leaf',
+                        label: node.label,
+                        depth: node.depth,
+                        path: nodePath,
+                        hasChildren,
+                        isCollapsed,
+                        cells
+                    });
+
+                    if (hasChildren && !isCollapsed) {
+                        traverseTree(node.children, nodePath);
+                        if (showSubtotals) {
+                            displayRows.push({
+                                type: 'subtotal',
+                                label: `ผลรวมย่อย (${node.label})`,
+                                depth: node.depth,
+                                cells
+                            });
+                        }
+                    }
+                });
+            }
+
+            traverseTree(rowTree);
+
+            const grandTotalCells = computeRowCells(filteredData);
+            const minCellVal = allNumericCells.length ? Math.min(...allNumericCells) : 0;
+            const maxCellVal = allNumericCells.length ? Math.max(...allNumericCells) : 1;
+
+            updateBentoKPIs(filteredData, rowTree, valConfigs, grandTotalCells, grandFieldSums);
+
+            lastExportMatrix = [];
+            let theadHtml = '';
+            const rowHeaderTitle = rowFields.length > 0 ? rowFields.join(' / ') : 'รายการ';
+
+            if (colFields.length === 0) {
+                lastExportMatrix.push([rowHeaderTitle, ...valConfigs.map(vc => `${getAggLabel(vc.agg)} ของ ${vc.field}`)]);
+                theadHtml = `
+                    <tr class="bg-[#F5F5F7] text-[#6E6E73] border-b border-black/[0.08] text-xs">
+                        <th class="sticky-col bg-[#F5F5F7] px-4 py-3 font-semibold text-[#1D1D1F] border-r border-black/[0.06] min-w-[200px]">${escapeHtml(rowHeaderTitle)}</th>
+                        ${valConfigs.map(vc => `
+                            <th class="px-4 py-3 font-semibold text-right whitespace-nowrap border-r border-black/[0.05]">
+                                <span class="text-[#0071E3] font-medium">${getAggLabel(vc.agg)}</span> • <span class="text-[#1D1D1F]">${escapeHtml(vc.field)}</span>
+                            </th>
+                        `).join('')}
+                    </tr>
+                `;
+            } else {
+                const topHeaderExport = [rowHeaderTitle];
+                colKeys.forEach(ck => valConfigs.forEach(vc => topHeaderExport.push(`${ck} (${getAggLabel(vc.agg)} ${vc.field})`)));
+                valConfigs.forEach(vc => topHeaderExport.push(`รวมทั้งหมด (${getAggLabel(vc.agg)} ${vc.field})`));
+                lastExportMatrix.push(topHeaderExport);
+
+                theadHtml = `
+                    <tr class="bg-[#F5F5F7] text-[#1D1D1F] border-b border-black/[0.08] text-xs">
+                        <th rowspan="2" class="sticky-col bg-[#F5F5F7] px-4 py-3 font-semibold border-r border-black/[0.06] min-w-[200px] align-bottom">${escapeHtml(rowHeaderTitle)}</th>
+                        ${colKeys.map(ck => `
+                            <th colspan="${valConfigs.length}" class="px-3 py-2 font-semibold text-center border-r border-b border-black/[0.06] bg-[#0071E3]/[0.06] text-[#0071E3]">
+                                ${escapeHtml(ck)}
+                            </th>
+                        `).join('')}
+                        <th colspan="${valConfigs.length}" class="px-3 py-2 font-semibold text-center border-b border-black/[0.06] bg-[#1D1D1F]/[0.05] text-[#1D1D1F]">
+                            รวมทั้งหมด
+                        </th>
+                    </tr>
+                    <tr class="bg-[#FAFAFC] text-[#6E6E73] border-b border-black/[0.08] text-[11px]">
+                        ${colKeys.map(() => valConfigs.map(vc => `
+                            <th class="px-3 py-1.5 font-medium text-right border-r border-black/[0.05] whitespace-nowrap">${getAggLabel(vc.agg)} (${escapeHtml(vc.field)})</th>
+                        `).join('')).join('')}
+                        ${valConfigs.map(vc => `
+                            <th class="px-3 py-1.5 font-semibold text-right border-r border-black/[0.05] bg-[#1D1D1F]/[0.03] text-[#1D1D1F] whitespace-nowrap">${getAggLabel(vc.agg)} (${escapeHtml(vc.field)})</th>
+                        `).join('')}
+                    </tr>
+                `;
+            }
+
+            const tbodyHtml = displayRows.map(r => {
+                const indentPx = r.depth * 18;
+                const exportRow = ['  '.repeat(r.depth) + r.label];
+                r.cells.forEach(c => exportRow.push(Number(c.val.toFixed(2))));
+                lastExportMatrix.push(exportRow);
+
+                if (r.type === 'subtotal') {
+                    return `
+                        <tr class="bg-[#0071E3]/[0.04] font-semibold text-[#0071E3] border-b border-black/[0.06] text-xs">
+                            <td class="sticky-col bg-[#F2F7FD] px-4 py-2.5 border-r border-black/[0.06]" style="padding-left: ${16 + indentPx}px">
+                                ${escapeHtml(r.label)}
+                            </td>
+                            ${r.cells.map(c => `
+                                <td class="px-4 py-2.5 text-right border-r border-black/[0.05] tabular-nums ${c.isRowTotal ? 'font-bold text-[#1D1D1F]' : ''}">
+                                    ${formatMetricValue(c.val, c.agg)}
+                                </td>
+                            `).join('')}
+                        </tr>
+                    `;
+                }
+
+                const isGroup = r.type === 'group';
+                const rowBg = isGroup
+                    ? 'bg-[#FAFAFC] font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                    : 'bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]/75';
+
+                return `
+                    <tr class="${rowBg} border-b border-black/[0.05] transition-colors">
+                        <td class="sticky-col ${isGroup ? 'bg-[#FAFAFC]' : 'bg-white'} px-4 py-2.5 border-r border-black/[0.06] whitespace-nowrap" style="padding-left: ${16 + indentPx}px">
+                            <div class="flex items-center gap-2">
+                                ${isGroup ? `
+                                    <button onclick="toggleGroupCollapse('${escapeAttr(r.path)}')" class="w-5 h-5 rounded-md bg-black/[0.05] hover:bg-[#0071E3] text-[#6E6E73] hover:text-white flex items-center justify-center text-[10px] transition cursor-pointer">
+                                        <i class="fa-solid ${r.isCollapsed ? 'fa-chevron-right' : 'fa-chevron-down'}"></i>
+                                    </button>
+                                ` : `<span class="w-1.5 h-1.5 rounded-full bg-[#0071E3]/50 ml-1.5 mr-1"></span>`}
+                                <span>${escapeHtml(r.label)}</span>
+                            </div>
+                        </td>
+                        ${r.cells.map(c => renderFormattedCell(c, isGroup, formattingMode, minCellVal, maxCellVal)).join('')}
+                    </tr>
+                `;
+            }).join('');
+
+            const grandExportRow = ['รวมทั้งหมด (Grand Total)'];
+            grandTotalCells.forEach(c => grandExportRow.push(Number(c.val.toFixed(2))));
+            lastExportMatrix.push(grandExportRow);
+
+            const tfootHtml = `
+                <tr class="bg-[#F5F5F7] text-[#1D1D1F] font-semibold text-[13px] sticky bottom-0 z-20 border-t border-black/15">
+                    <td class="sticky-col bg-[#F5F5F7] px-4 py-3 border-r border-black/[0.08]">รวมทั้งหมด (Grand Total)</td>
+                    ${grandTotalCells.map(c => `
+                        <td class="px-4 py-3 text-right border-r border-black/[0.06] tabular-nums text-[#0071E3] font-bold">
+                            ${formatMetricValue(c.val, c.agg)}
+                        </td>
+                    `).join('')}
+                </tr>
+            `;
+
+            table.innerHTML = `<thead>${theadHtml}</thead><tbody>${tbodyHtml}</tbody><tfoot>${tfootHtml}</tfoot>`;
+            updateChart(rowTree, colKeys, valConfigs, grandFieldSums);
+        }
+
+        function updateBentoKPIs(filteredData, rowTree, valConfigs, grandTotalCells, grandFieldSums) {
+            const primaryVal = valConfigs[0];
+            const primaryGrand = grandTotalCells[grandTotalCells.length - 1]?.val || 0;
+
+            document.getElementById('kpi-1-label').textContent = `${getAggLabel(primaryVal.agg)} ของ ${primaryVal.field}`;
+            document.getElementById('kpi-1-value').textContent = formatMetricValue(primaryGrand, primaryVal.agg);
+            document.getElementById('kpi-1-sub').textContent = `${valConfigs.length} ค่าคำนวณที่แสดงผล`;
+
+            const pctRows = computedData.length > 0 ? Math.round((filteredData.length / computedData.length) * 100) : 0;
+            document.getElementById('kpi-2-value').textContent = filteredData.length.toLocaleString();
+            document.getElementById('kpi-2-sub').textContent = `${pctRows}% จากทั้งหมด ${computedData.length.toLocaleString()} แถว`;
+
+            if (rowTree.length > 0 && filteredData.length > 0) {
+                let topNode = rowTree[0];
+                let topScore = -Infinity;
+                rowTree.forEach(node => {
+                    const score = aggregateValues(node.rows, primaryVal.field, primaryVal.agg, grandFieldSums[primaryVal.field]);
+                    if (score > topScore) {
+                        topScore = score;
+                        topNode = node;
+                    }
+                });
+                const sharePct = primaryGrand > 0 ? ((topScore / primaryGrand) * 100).toFixed(1) : '0.0';
+                document.getElementById('kpi-3-value').textContent = topNode.label;
+                document.getElementById('kpi-3-sub').textContent = `${formatMetricValue(topScore, primaryVal.agg)} (${sharePct}%)`;
+            } else {
+                document.getElementById('kpi-3-value').textContent = 'ไม่มีข้อมูล';
+                document.getElementById('kpi-3-sub').textContent = 'ปรับเงื่อนไขตัวกรอง';
+            }
+        }
+
+        function renderFormattedCell(cell, isGroup, mode, minVal, maxVal) {
+            const formatted = formatMetricValue(cell.val, cell.agg);
+            const baseClass = `px-4 py-2.5 text-right border-r border-black/[0.05] tabular-nums relative ${cell.isRowTotal ? 'bg-[#F5F5F7]/75 font-semibold text-[#1D1D1F]' : ''}`;
+
+            if (isGroup || cell.isRowTotal || mode === 'none' || maxVal === minVal) {
+                return `<td class="${baseClass}">${formatted}</td>`;
+            }
+
+            const ratio = Math.max(0, Math.min(1, (cell.val - minVal) / (maxVal - minVal)));
+
+            if (mode === 'heatmap') {
+                const alpha = (0.03 + ratio * 0.16).toFixed(2);
+                return `<td class="${baseClass}" style="background-color: rgba(0, 113, 227, ${alpha});">${formatted}</td>`;
+            }
+
+            if (mode === 'databars') {
+                const widthPct = Math.round(ratio * 100);
+                return `
+                    <td class="${baseClass}">
+                        <div class="absolute inset-y-2 left-2 bg-[#0071E3]/14 rounded-full pointer-events-none transition-all duration-300" style="width: calc(${widthPct}% - 16px);"></div>
+                        <span class="relative z-10">${formatted}</span>
+                    </td>
+                `;
+            }
+
+            return `<td class="${baseClass}">${formatted}</td>`;
+        }
+
+        function toggleGroupCollapse(path) {
+            if (collapsedGroups.has(path)) collapsedGroups.delete(path);
+            else collapsedGroups.add(path);
+            renderPivot();
+        }
+
+        function expandCollapseAll(expand) {
+            if (expand) {
+                collapsedGroups.clear();
+            } else {
+                const rowFields = pivotConfig.rows;
+                if (rowFields.length > 1) {
+                    const topGroups = new Set(getFilteredData().map(r => String(r[rowFields[0]])));
+                    topGroups.forEach(g => collapsedGroups.add(g));
+                }
+            }
+            renderPivot();
+        }
+
+        // ==========================================
+        // 8. BOTTOM TABS & APPLE-STYLED CHART.JS
+        // ==========================================
+        function switchBottomTab(tab) {
+            const isChart = tab === 'chart';
+            document.getElementById('panel-chart').classList.toggle('hidden', !isChart);
+            document.getElementById('panel-raw').classList.toggle('hidden', isChart);
+            document.getElementById('chart-controls').classList.toggle('hidden', !isChart);
+
+            document.getElementById('tab-btn-chart').classList.toggle('active', isChart);
+            document.getElementById('tab-btn-raw').classList.toggle('active', !isChart);
+        }
+
+        function renderRawDataTable() {
+            const cols = fieldsMeta.map(f => f.name);
+            document.getElementById('raw-summary-badge').textContent = `${computedData.length.toLocaleString()} แถว × ${cols.length} คอลัมน์`;
+            
+            const table = document.getElementById('raw-data-table');
+            table.querySelector('thead').innerHTML = `<tr>${cols.map(c => `<th class="px-3.5 py-2.5 font-semibold whitespace-nowrap">${escapeHtml(c)}</th>`).join('')}</tr>`;
+            table.querySelector('tbody').innerHTML = computedData.slice(0, 50).map(row => `
+                <tr class="hover:bg-[#F5F5F7]">${cols.map(c => {
+                    const val = row[c];
+                    const formatted = typeof val === 'number' ? val.toLocaleString(undefined, { maximumFractionDigits: 2 }) : escapeHtml(val);
+                    return `<td class="px-3.5 py-2 whitespace-nowrap">${formatted}</td>`;
+                }).join('')}</tr>
+            `).join('');
+        }
+
+        function setChartType(type) {
+            currentChartType = type;
+            document.querySelectorAll('.chart-type-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.type === type);
+            });
+            renderPivot();
+        }
+
+        function updateChart(rowTree, colKeys, valConfigs, grandFieldSums) {
+            const ctx = document.getElementById('pivot-chart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+
+            const labels = rowTree.map(node => node.label);
+            // Apple System Palette: Blue, Green, Indigo, Orange, Teal, Pink
+            const palette = ['#0071E3', '#34C759', '#5856D6', '#FF9F0A', '#30B0C7', '#FF2D55', '#AF52DE'];
+
+            const areaGradient = ctx.createLinearGradient(0, 0, 0, 300);
+            areaGradient.addColorStop(0, 'rgba(0, 113, 227, 0.25)');
+            areaGradient.addColorStop(1, 'rgba(0, 113, 227, 0.0)');
+
+            let datasets = [];
+            const primaryVal = valConfigs[0];
+            const isArea = currentChartType === 'area';
+
+            if (pivotConfig.cols.length > 0 && currentChartType !== 'doughnut') {
+                datasets = colKeys.map((cKey, idx) => {
+                    const color = palette[idx % palette.length];
+                    const data = rowTree.map(node => {
+                        const matching = node.rows.filter(r => pivotConfig.cols.map(cf => r[cf]).join(' | ') === cKey);
+                        return aggregateValues(matching, primaryVal.field, primaryVal.agg, grandFieldSums[primaryVal.field]);
+                    });
+                    return {
+                        label: `${cKey} (${primaryVal.field})`,
+                        data,
+                        backgroundColor: isArea ? (idx === 0 ? areaGradient : color + '18') : color + 'E6',
+                        borderColor: color,
+                        borderWidth: isArea ? 2.5 : 0,
+                        borderRadius: isArea ? 0 : 8,
+                        tension: 0.4,
+                        fill: isArea,
+                        pointBackgroundColor: '#FFFFFF',
+                        pointBorderColor: color,
+                        pointBorderWidth: 2,
+                        pointRadius: isArea ? 4 : 0
+                    };
+                });
+            } else {
+                const activeVals = currentChartType === 'doughnut' ? [primaryVal] : valConfigs;
+                datasets = activeVals.map((vc, idx) => {
+                    const color = palette[idx % palette.length];
+                    const data = rowTree.map(node => aggregateValues(node.rows, vc.field, vc.agg, grandFieldSums[vc.field]));
+                    return {
+                        label: `${getAggLabel(vc.agg)} ของ ${vc.field}`,
+                        data,
+                        backgroundColor: currentChartType === 'doughnut'
+                            ? labels.map((_, i) => palette[i % palette.length])
+                            : (isArea ? areaGradient : color + 'E6'),
+                        borderColor: currentChartType === 'doughnut' ? '#FFFFFF' : color,
+                        borderWidth: currentChartType === 'doughnut' ? 3 : (isArea ? 2.5 : 0),
+                        borderRadius: isArea || currentChartType === 'doughnut' ? 0 : 8,
+                        tension: 0.4,
+                        fill: isArea,
+                        pointBackgroundColor: '#FFFFFF',
+                        pointBorderColor: color,
+                        pointBorderWidth: 2,
+                        pointRadius: isArea ? 4 : 0
+                    };
+                });
+            }
+
+            const isStacked = currentChartType === 'stacked';
+            const chartJsType = isArea ? 'line' : (isStacked ? 'bar' : currentChartType);
+
+            chartInstance = new Chart(ctx, {
+                type: chartJsType,
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#1D1D1F',
+                                font: { family: '-apple-system, Inter, Noto Sans Thai', size: 12, weight: '500' },
+                                usePointStyle: true,
+                                padding: 16
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(29, 29, 31, 0.92)',
+                            titleColor: '#FFFFFF',
+                            bodyColor: '#F5F5F7',
+                            padding: 12,
+                            cornerRadius: 12
+                        }
+                    },
+                    scales: chartJsType === 'doughnut' ? {} : {
+                        x: {
+                            stacked: isStacked,
+                            ticks: { color: '#6E6E73', font: { size: 11 } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            stacked: isStacked,
+                            beginAtZero: true,
+                            ticks: { color: '#6E6E73', font: { size: 11 } },
+                            grid: { color: 'rgba(0, 0, 0, 0.05)', drawBorder: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==========================================
+        // 9. EXPORT TO EXCEL & CSV
+        // ==========================================
+        function exportPivot(format) {
+            if (!lastExportMatrix || lastExportMatrix.length === 0) {
+                showToast('ไม่มีข้อมูลสำหรับส่งออก', 'error');
+                return;
+            }
+            try {
+                const ws = XLSX.utils.aoa_to_sheet(lastExportMatrix);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Pivot_Summary');
+
+                const timestamp = new Date().toISOString().slice(0, 10);
+                if (format === 'xlsx') {
+                    XLSX.writeFile(wb, `AutoPivot_${timestamp}.xlsx`);
+                    showToast('ส่งออกไฟล์ Excel (.xlsx) สำเร็จ', 'success');
+                } else {
+                    XLSX.writeFile(wb, `AutoPivot_${timestamp}.csv`, { bookType: 'csv' });
+                    showToast('ส่งออกไฟล์ CSV สำเร็จ', 'success');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('เกิดข้อผิดพลาดในการส่งออกไฟล์', 'error');
+            }
+        }
+
+        // ==========================================
+        // 10. HELPERS & INIT
+        // ==========================================
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function escapeAttr(str) {
+            return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSampleData();
+        });
+    </script>
+</body>
+</html>
