@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบประมวลผลและวิเคราะห์โครงสร้างราคาน้ำมัน</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Sarabun', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts: Sarabun & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- SheetJS (xlsx.full.min.js) for parsing & creating Excel files -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Chart.js for data visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', 'Inter', sans-serif;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Header Section -->
+  <header class="bg-slate-800/80 backdrop-blur border-b border-slate-700/60 sticky top-0 z-30 px-4 sm:px-6 py-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 bg-gradient-to-tr from-blue-600 to-indigo-500 rounded-xl shadow-lg shadow-blue-500/20">
+          <i data-lucide="activity" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+            ระบบวิเคราะห์และรวมข้อมูลโครงสร้างราคาน้ำมัน
+          </h1>
+          <p class="text-xs text-slate-400">
+            Fuel Price Structure Multi-File Processor & Analytics Dashboard
+          </p>
+        </div>
+      </div>
+
+      <div id="actionButtons" class="hidden flex items-center gap-3">
+        <button id="btnExportCsv" class="flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium rounded-lg transition-all border border-slate-600 shadow-sm">
+          <i data-lucide="file-text" class="w-4 h-4 text-emerald-400"></i>
+          ส่งออก CSV (ชีทปัจจุบัน)
+        </button>
+        <button id="btnExportExcel" class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-sm font-medium rounded-lg transition-all shadow-md shadow-emerald-900/30 active:scale-95">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          ดาวน์โหลด Excel ทั้งหมด (.xlsx)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- Upload & Log Zone -->
+    <section class="bg-slate-800/60 rounded-2xl border border-slate-700/80 p-6 shadow-xl relative overflow-hidden">
+      <div class="flex flex-col md:flex-row items-stretch gap-6">
+        
+        <!-- Drag & Drop Dropzone -->
+        <div 
+          id="dropzone"
+          className="flex-1 border-2 border-dashed border-slate-600/80 hover:border-slate-400 bg-slate-900/40 rounded-xl p-8 flex flex-col items-center justify-center text-center transition-all cursor-pointer"
+        >
+          <div class="p-4 bg-slate-800 rounded-full mb-3 text-blue-400 shadow-inner">
+            <i data-lucide="folder-up" class="w-8 h-8"></i>
+          </div>
+          <h3 class="text-base font-semibold text-slate-200 mb-1">
+            ลากโฟลเดอร์ หรือ เลือกไฟล์ Excel (.xlsx) มาวางที่นี่
+          </h3>
+          <p class="text-xs text-slate-400 mb-4 max-w-md">
+            รองรับการเลือกแบบทั้งโฟลเดอร์ ระบบจะกรองและรวบรวมไฟล์ราคาน้ำมัน พร้อมเติมวันที่ขาดหายให้อัตโนมัติ
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden" />
+            <input type="file" id="fileInput" accept=".xlsx" multiple class="hidden" />
+
+            <button type="button" id="btnSelectFolder" class="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition-all shadow-md shadow-blue-900/40">
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              เลือกโฟลเดอร์ (Folder)
+            </button>
+            <button type="button" id="btnSelectFiles" class="flex items-center gap-2 px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium rounded-lg border border-slate-600 transition-all">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-blue-400"></i>
+              เลือกไฟล์หลายไฟล์ (Files)
+            </button>
+          </div>
+        </div>
+
+        <!-- Real-time Processing Console -->
+        <div class="w-full md:w-80 bg-slate-900/80 rounded-xl p-4 border border-slate-700/60 flex flex-col h-64 md:h-auto">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800 mb-2">
+            <span class="text-xs font-semibold text-slate-300 flex items-center gap-2">
+              <i data-lucide="layers" class="w-3.5 h-3.5 text-blue-400"></i> สถานะการประมวลผล
+            </span>
+            <span id="spinner" class="hidden">
+              <i data-lucide="loader-2" class="w-3.5 h-3.5 text-blue-400 animate-spin"></i>
+            </span>
+          </div>
+          <div id="logConsole" class="flex-1 overflow-y-auto space-y-2 text-xs font-mono pr-1">
+            <div class="h-full flex items-center justify-center text-slate-500 italic">
+              รอการอัปโหลดไฟล์...
+            </div>
+          </div>
+          <div id="summaryCount" class="pt-2 mt-2 border-t border-slate-800 text-[11px] text-slate-400 text-right">
+            อ่านสำเร็จ: <span id="successFileCount" class="text-emerald-400 font-semibold">0</span> ไฟล์
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Content Dashboard (Hidden until files processed) -->
+    <div id="dashboardSection" class="hidden space-y-6">
+      
+      <!-- Fuel Selection Navigation Tabs -->
+      <div id="fuelTabs" class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-800">
+        <!-- Tabs populated dynamically -->
+      </div>
+
+      <!-- Overview Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-slate-800/60 rounded-xl p-4 border border-slate-700/70 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-400 mb-1">ราคาขายปลีกล่าสุด (<span id="statDate">-</span>)</p>
+            <p id="statLatestRetail" class="text-2xl font-bold text-white font-mono">฿0.0000</p>
+          </div>
+          <div class="p-3 bg-blue-500/10 text-blue-400 rounded-lg">
+            <i data-lucide="dollar-sign" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/60 rounded-xl p-4 border border-slate-700/70 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-400 mb-1">ค่าเฉลี่ยราคาขายปลีก</p>
+            <p id="statAvgRetail" class="text-2xl font-bold text-emerald-400 font-mono">฿0.0000</p>
+          </div>
+          <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-lg">
+            <i data-lucide="trending-up" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/60 rounded-xl p-4 border border-slate-700/70 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-400 mb-1">ค่าเฉลี่ยค่าการตลาด</p>
+            <p id="statAvgMargin" class="text-2xl font-bold text-amber-400 font-mono">฿0.0000</p>
+          </div>
+          <div class="p-3 bg-amber-500/10 text-amber-400 rounded-lg">
+            <i data-lucide="activity" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/60 rounded-xl p-4 border border-slate-700/70 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-400 mb-1">ช่วงราคาขายปลีก (ต่ำสุด-สูงสุด)</p>
+            <p id="statRangeRetail" class="text-lg font-bold text-indigo-300 font-mono">฿0.00 - ฿0.00</p>
+          </div>
+          <div class="p-3 bg-indigo-500/10 text-indigo-400 rounded-lg">
+            <i data-lucide="calendar" class="w-6 h-6"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trend Visualization Chart -->
+      <div class="bg-slate-800/60 rounded-2xl border border-slate-700/80 p-5 shadow-xl space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-700/60">
+          <div>
+            <h3 class="text-base font-semibold text-slate-200">
+              แนวโน้มโครงสร้างราคา: <span id="chartFuelTitle" class="text-blue-400"></span>
+            </h3>
+            <p class="text-xs text-slate-400">การเปลี่ยนแปลงขององค์ประกอบราคาน้ำมันในช่วงเวลา</p>
+          </div>
+
+          <!-- Series Filter Checkboxes -->
+          <div id="chartControls" class="flex flex-wrap items-center gap-2 text-xs">
+            <!-- Dynamically injected -->
+          </div>
+        </div>
+
+        <div class="h-80 w-full relative">
+          <canvas id="priceChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Interactive Data Grid Table -->
+      <div class="bg-slate-800/60 rounded-2xl border border-slate-700/80 shadow-xl overflow-hidden">
+        <div class="p-4 bg-slate-800/90 border-b border-slate-700/60 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="filter" class="w-4 h-4 text-blue-400"></i>
+            <h3 class="text-sm font-semibold text-slate-200">
+              ตารางแสดงข้อมูลโครงสร้างราคา (<span id="totalRowCount">0</span> รายการ)
+            </h3>
+          </div>
+
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="ค้นหาตามวันที่ (YYYY-MM-DD)..."
+              class="w-full pl-9 pr-4 py-1.5 bg-slate-900/80 border border-slate-700 rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500"
+            />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-900/80 text-slate-300 font-medium border-b border-slate-700/80">
+              <tr id="tableHeader">
+                <th class="px-4 py-3 sticky left-0 bg-slate-900 border-r border-slate-800">วันที่</th>
+                <!-- Header columns generated by JS -->
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y divide-slate-800/60 font-mono">
+              <!-- Data rows generated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="p-4 bg-slate-800/90 border-t border-slate-700/60 flex items-center justify-between text-xs text-slate-400">
+          <div>
+            หน้า <span id="pageCurrent">1</span> จาก <span id="pageTotal">1</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnPrevPage" class="p-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-40 transition-all text-slate-200">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <button id="btnNextPage" class="p-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-40 transition-all text-slate-200">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // --- Constants & Mapping (Strictly matched with Notebook) ---
+    const FUEL_MAPPING = {
+      "แก๊สโซฮอล์ 95 อี10": ["GASOHOL95 E10", "แก๊สโซฮอล์ 95 อี10"],
+      "แก๊สโซฮอล์ 91": ["GASOHOL91", "แก๊สโซฮอล์ 91"],
+      "แก๊สโซฮอล์ 95 อี20": ["GASOHOL95 E20", "แก๊สโซฮอล์ 95 อี20"],
+      "แก๊สโซฮอล์ 95 อี85": ["GASOHOL95 E85", "แก๊สโซฮอล์ 95 อี85"],
+      "เบนซิน 95 (พรีเมียม)": ["ULG95", "ULG95 (Premium)", "เบนซิน 95", "เบนซิน 95 (พรีเมียม)", "BENZINE 95"],
+      "ดีเซลหมุนเร็ว": ["H-DIESEL", "H-DIESEL ", "ดีเซลหมุนเร็ว"],
+      "ดีเซลหมุนเร็ว บี20": ["H-DIESEL B20", "H-DIESEL  B20", "ดีเซลหมุนเร็ว บี20"],
+      "น้ำมันเตา 600 กำมะถันไม่เกิน 2%": ["FO 600 (1) 2%S", "FO 600 2%S"],
+      "น้ำมันเตา 1500 กำมะถันไม่เกิน 2%": ["FO 1500 (2) 2%S", "FO 1500 2%S"],
+      "ก๊าซปิโตรเลียมเหลว (บาท-กก)": ["LPG (BAHT/KILOGRAM)", "LPG"]
+    };
+
+    const TARGET_COLUMNS = [
+      "ราคา ณ โรงกลั่น",
+      "ส่วนลดราคา ณ โรงกลั่น",
+      "ภาษีสรรพสามิต",
+      "ภาษีเทศบาล",
+      "กองทุนน้ำมันฯ",
+      "กองทุนอนุรักษ์",
+      "ราคาขายส่ง",
+      "VAT ของราคาขายส่ง",
+      "ราคาขายส่งรวม VAT",
+      "ค่าการตลาด",
+      "VAT ของค่าการตลาด",
+      "ราคาขายปลีก"
+    ];
+
+    const HEADER_TRANSLATOR = {
+      "EX-REFIN.": "ราคา ณ โรงกลั่น",
+      "DISCOUNT": "ส่วนลดราคา ณ โรงกลั่น",
+      "EXCISE TAX": "ภาษีสรรพสามิต",
+      "M. TAX": "ภาษีเทศบาล",
+      "OIL FUND": "กองทุนน้ำมันฯ",
+      "CONSV. FUND": "กองทุนอนุรักษ์",
+      "WHOLESALE (WS)": "ราคาขายส่ง",
+      "VAT (WS)": "VAT ของราคาขายส่ง",
+      "WS&VAT": "ราคาขายส่งรวม VAT",
+      "MARKETING MARGIN": "ค่าการตลาด",
+      "VAT (MM)": "VAT ของค่าการตลาด",
+      "RETAIL": "ราคาขายปลีก"
+    };
+
+    // State
+    let processedData = {};
+    let currentFuelTab = "";
+    let currentPage = 1;
+    const itemsPerPage = 12;
+    let searchQuery = "";
+    let chartInstance = null;
+
+    let chartSeriesVisibility = {
+      "ราคาขายปลีก": true,
+      "ราคา ณ โรงกลั่น": true,
+      "ค่าการตลาด": true,
+      "ภาษีสรรพสามิต": false,
+      "กองทุนน้ำมันฯ": false
+    };
+
+    // DOM Elements
+    const dropzone = document.getElementById('dropzone');
+    const folderInput = document.getElementById('folderInput');
+    const fileInput = document.getElementById('fileInput');
+    const btnSelectFolder = document.getElementById('btnSelectFolder');
+    const btnSelectFiles = document.getElementById('btnSelectFiles');
+    const logConsole = document.getElementById('logConsole');
+    const spinner = document.getElementById('spinner');
+    const successFileCount = document.getElementById('successFileCount');
+    const dashboardSection = document.getElementById('dashboardSection');
+    const actionButtons = document.getElementById('actionButtons');
+    const fuelTabs = document.getElementById('fuelTabs');
+    const searchInput = document.getElementById('searchInput');
+
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Event Listeners for File Selection
+    btnSelectFolder.addEventListener('click', () => folderInput.click());
+    btnSelectFiles.addEventListener('click', () => fileInput.click());
+    folderInput.addEventListener('change', (e) => handleFiles(e.target.files));
+    fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+    // Drag & Drop
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        dropzone.classList.add('border-blue-500', 'bg-blue-500/10');
+      }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('border-blue-500', 'bg-blue-500/10');
+      }, false);
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      if (dt.files && dt.files.length > 0) {
+        handleFiles(dt.files);
+      }
+    });
+
+    function log(msg, type = "info") {
+      if (logConsole.children.length === 1 && logConsole.children[0].innerText.includes("รอการอัปโหลด")) {
+        logConsole.innerHTML = "";
+      }
+      const div = document.createElement('div');
+      div.className = `flex items-start gap-1.5 p-1.5 rounded ${
+        type === 'error' ? 'bg-red-500/10 text-red-400 border border-red-500/20' :
+        type === 'warning' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
+        type === 'success' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
+        'text-slate-300'
+      }`;
+      div.innerHTML = `<span>${msg}</span>`;
+      logConsole.appendChild(div);
+      logConsole.scrollTop = logConsole.scrollHeight;
+    }
+
+    // Helper Date Formatter from Excel Cell Value
+    function parseExcelDate(val) {
+      if (!val) return null;
+      if (val instanceof Date) {
+        return val.toISOString().split('T')[0];
+      }
+      if (typeof val === 'number') {
+        const dateObj = XLSX.SSF.parse_date_code(val);
+        if (dateObj) {
+          const m = String(dateObj.m).padStart(2, '0');
+          const d = String(dateObj.d).padStart(2, '0');
+          return `${dateObj.y}-${m}-${d}`;
+        }
+      }
+      if (typeof val === 'string') {
+        const parsed = new Date(val);
+        if (!isNaN(parsed.getTime())) {
+          return parsed.toISOString().split('T')[0];
+        }
+      }
+      return null;
+    }
+
+    // Main Processing Handler
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList).filter(f => {
+        const name = f.name;
+        return name.endsWith('.xlsx') && !name.startsWith('~$') && !name.startsWith('โครงสร้างราคา');
+      });
+
+      if (files.length === 0) {
+        log("ไม่พบไฟล์ Excel (.xlsx) ที่ตรงตามเงื่อนไข", "error");
+        return;
+      }
+
+      spinner.classList.remove('hidden');
+      logConsole.innerHTML = "";
+      log(`พบไฟล์ตรงเงื่อนไข ${files.length} ไฟล์ เริ่มประมวลผล...`, "info");
+
+      const rawFuelData = {};
+      Object.keys(FUEL_MAPPING).forEach(k => rawFuelData[k] = []);
+
+      let countSuccess = 0;
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        try {
+          const buffer = await file.arrayBuffer();
+          const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+          const firstSheetName = workbook.SheetNames[0];
+          const sheet = workbook.Sheets[firstSheetName];
+          const range = XLSX.utils.decode_range(sheet['!ref'] || 'A1:Z100');
+
+          // Cell B4 (Row index 3, Col index 1)
+          const dateCell = sheet[XLSX.utils.encode_cell({ r: 3, c: 1 })];
+          const fileDateStr = parseExcelDate(dateCell ? dateCell.v : null);
+
+          if (!fileDateStr) {
+            log(`ข้ามไฟล์ ${file.name}: ไม่พบวันที่ในเซลล์ B4`, "warning");
+            continue;
+          }
+
+          // Dynamic Column Mapping from Row 6 (Row index 5)
+          const colMap = {};
+          for (let C = range.s.c; C <= range.e.c; ++C) {
+            const cell = sheet[XLSX.utils.encode_cell({ r: 5, c: C })];
+            const val = cell && cell.v ? String(cell.v).trim() : '';
+            for (const [key, stdName] of Object.entries(HEADER_TRANSLATOR)) {
+              if (val.includes(key)) {
+                colMap[stdName] = C;
+                break;
+              }
+            }
+          }
+
+          // Scan rows from Row 7 (Row index 6)
+          for (let R = 6; R <= range.e.r; ++R) {
+            const cellB = sheet[XLSX.utils.encode_cell({ r: R, c: 1 })];
+            const cellVal = cellB && cellB.v ? String(cellB.v).trim() : '';
+
+            if (!cellVal) continue;
+
+            for (const [fuelName, keywords] of Object.entries(FUEL_MAPPING)) {
+              if (keywords.some(kw => kw.trim().toLowerCase() === cellVal.toLowerCase())) {
+                const rowItem = { "วันที่": fileDateStr };
+                TARGET_COLUMNS.forEach(colName => {
+                  const cIdx = colMap[colName];
+                  if (cIdx !== undefined) {
+                    const cCell = sheet[XLSX.utils.encode_cell({ r: R, c: cIdx })];
+                    rowItem[colName] = (cCell && typeof cCell.v === 'number') ? cCell.v : (cCell && cCell.v ? parseFloat(cCell.v) || null : null);
+                  } else {
+                    rowItem[colName] = null;
+                  }
+                });
+                rawFuelData[fuelName].push(rowItem);
+                break;
+              }
+            }
+          }
+
+          countSuccess++;
+        } catch (e) {
+          log(`Error processing ${file.name}: ${e.message}`, "error");
+        }
+      }
+
+      successFileCount.innerText = countSuccess;
+
+      // Deduplicate & Fill missing continuous dates (pandas reindex logic)
+      processedData = {};
+      Object.keys(rawFuelData).forEach(sheetName => {
+        const items = rawFuelData[sheetName];
+        if (items.length === 0) return;
+
+        // Map by date to remove duplicates
+        const dateMap = new Map();
+        items.forEach(item => {
+          if (!dateMap.has(item["วันที่"])) {
+            dateMap.set(item["วันที่"], item);
+          }
+        });
+
+        const sortedDates = Array.from(dateMap.keys()).sort();
+        if (sortedDates.length === 0) return;
+
+        const minDate = new Date(sortedDates[0]);
+        const maxDate = new Date(sortedDates[sortedDates.length - 1]);
+
+        const filledList = [];
+        let curr = new Date(minDate);
+
+        while (curr <= maxDate) {
+          const dStr = curr.toISOString().split('T')[0];
+          if (dateMap.has(dStr)) {
+            filledList.push(dateMap.get(dStr));
+          } else {
+            const emptyRow = { "วันที่": dStr };
+            TARGET_COLUMNS.forEach(col => emptyRow[col] = null);
+            filledList.push(emptyRow);
+          }
+          curr.setDate(curr.getDate() + 1);
+        }
+
+        processedData[sheetName] = filledList;
+      });
+
+      spinner.classList.add('hidden');
+
+      const sheetNames = Object.keys(processedData);
+      if (sheetNames.length > 0) {
+        log(`สกัดข้อมูลสำเร็จทั้งหมด ${sheetNames.length} ประเภทน้ำมัน!`, "success");
+        dashboardSection.classList.remove('hidden');
+        actionButtons.classList.remove('hidden');
+        renderTabs();
+        switchTab(sheetNames[0]);
+      } else {
+        log("ไม่พบข้อมูลโครงสร้างราคาน้ำมันในไฟล์ที่อัปโหลด", "warning");
+      }
+    }
+
+    // Render Fuel Navigation Tabs
+    function renderTabs() {
+      fuelTabs.innerHTML = "";
+      Object.keys(processedData).forEach(fuelKey => {
+        const btn = document.createElement('button');
+        btn.className = `px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 border ${
+          currentFuelTab === fuelKey
+            ? "bg-blue-600 text-white border-blue-500 shadow-lg shadow-blue-600/30"
+            : "bg-slate-800/80 text-slate-400 border-slate-700/80 hover:bg-slate-700 hover:text-slate-200"
+        }`;
+        btn.innerHTML = `
+          <span class="w-2 h-2 rounded-full ${currentFuelTab === fuelKey ? 'bg-white' : 'bg-slate-500'}"></span>
+          ${fuelKey}
+          <span class="text-xs bg-slate-900/40 px-2 py-0.5 rounded-full text-slate-300 font-mono">
+            ${processedData[fuelKey].length}
+          </span>
+        `;
+        btn.addEventListener('click', () => switchTab(fuelKey));
+        fuelTabs.appendChild(btn);
+      });
+    }
+
+    function switchTab(fuelKey) {
+      currentFuelTab = fuelKey;
+      currentPage = 1;
+      renderTabs();
+      updateDashboard();
+    }
+
+    // Filter Data Rows
+    function getFilteredRows() {
+      if (!currentFuelTab || !processedData[currentFuelTab]) return [];
+      let rows = processedData[currentFuelTab];
+      if (searchQuery) {
+        rows = rows.filter(r => r["วันที่"].includes(searchQuery));
+      }
+      return rows;
+    }
+
+    // Update Overview Cards, Chart and Table
+    function updateDashboard() {
+      const rows = getFilteredRows();
+      document.getElementById('totalRowCount').innerText = rows.length;
+
+      // Stats
+      const validRetail = rows.map(r => r["ราคาขายปลีก"]).filter(v => v !== null && !isNaN(v));
+      const validWS = rows.map(r => r["ราคาขายส่ง"]).filter(v => v !== null && !isNaN(v));
+      const validMargin = rows.map(r => r["ค่าการตลาด"]).filter(v => v !== null && !isNaN(v));
+
+      const latestRow = [...rows].reverse().find(r => r["ราคาขายปลีก"] !== null) || {};
+
+      const avg = arr => arr.length ? (arr.reduce((a, b) => a + b, 0) / arr.length) : 0;
+      const min = arr => arr.length ? Math.min(...arr) : 0;
+      const max = arr => arr.length ? Math.max(...arr) : 0;
+
+      document.getElementById('statDate').innerText = latestRow["วันที่"] || '-';
+      document.getElementById('statLatestRetail').innerText = `฿${(latestRow["ราคาขายปลีก"] || 0).toFixed(4)}`;
+      document.getElementById('statAvgRetail').innerText = `฿${avg(validRetail).toFixed(4)}`;
+      document.getElementById('statAvgMargin').innerText = `฿${avg(validMargin).toFixed(4)}`;
+      document.getElementById('statRangeRetail').innerText = `฿${min(validRetail).toFixed(2)} - ฿${max(validRetail).toFixed(2)}`;
+
+      // Render Chart & Table
+      renderChart(rows);
+      renderTableHeaders();
+      renderTableRows(rows);
+    }
+
+    // Chart.js Visualization
+    function renderChart(rows) {
+      document.getElementById('chartFuelTitle').innerText = currentFuelTab;
+      const controlsContainer = document.getElementById('chartControls');
+      controlsContainer.innerHTML = "";
+
+      const seriesConfig = [
+        { key: "ราคาขายปลีก", color: "#3b82f6" },
+        { key: "ราคา ณ โรงกลั่น", color: "#34d399" },
+        { key: "ค่าการตลาด", color: "#fbbf24" },
+        { key: "ภาษีสรรพสามิต", color: "#c084fc" },
+        { key: "กองทุนน้ำมันฯ", color: "#fb7185" }
+      ];
+
+      seriesConfig.forEach(s => {
+        const btn = document.createElement('button');
+        const isActive = chartSeriesVisibility[s.key];
+        btn.className = `px-2.5 py-1 rounded-md flex items-center gap-1.5 transition-all border ${
+          isActive
+            ? "bg-slate-700 text-slate-200 border-slate-600"
+            : "bg-slate-900/50 text-slate-500 border-slate-800 line-through"
+        }`;
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full" style="background-color: ${s.color}"></span> ${s.key}`;
+        btn.addEventListener('click', () => {
+          chartSeriesVisibility[s.key] = !chartSeriesVisibility[s.key];
+          renderChart(rows);
+        });
+        controlsContainer.appendChild(btn);
+      });
+
+      const labels = rows.map(r => r["วันที่"]);
+      const datasets = seriesConfig
+        .filter(s => chartSeriesVisibility[s.key])
+        .map(s => ({
+          label: s.key,
+          data: rows.map(r => r[s.key]),
+          borderColor: s.color,
+          backgroundColor: s.color,
+          tension: 0.1,
+          borderWidth: s.key === "ราคาขายปลีก" ? 2.5 : 1.5,
+          pointRadius: 0,
+          pointHoverRadius: 5
+        }));
+
+      const ctx = document.getElementById('priceChart').getContext('2d');
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              callbacks: {
+                label: function(context) {
+                  const val = context.raw;
+                  return `${context.dataset.label}: ${val !== null && val !== undefined ? '฿' + val.toFixed(4) : '-'}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: '#1e293b' },
+              ticks: { color: '#94a3b8', font: { size: 10 } }
+            },
+            y: {
+              grid: { color: '#334155' },
+              ticks: { color: '#94a3b8', font: { size: 10 } }
+            }
+          }
+        }
+      });
+    }
+
+    // Data Table Rendering
+    function renderTableHeaders() {
+      const tr = document.getElementById('tableHeader');
+      tr.innerHTML = `<th class="px-4 py-3 sticky left-0 bg-slate-900 border-r border-slate-800">วันที่</th>`;
+      TARGET_COLUMNS.forEach(col => {
+        const th = document.createElement('th');
+        th.className = "px-4 py-3 whitespace-nowrap text-right";
+        th.innerText = col;
+        tr.appendChild(th);
+      });
+    }
+
+    function renderTableRows(rows) {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = "";
+
+      const totalPages = Math.ceil(rows.length / itemsPerPage) || 1;
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      document.getElementById('pageCurrent').innerText = currentPage;
+      document.getElementById('pageTotal').innerText = totalPages;
+
+      const start = (currentPage - 1) * itemsPerPage;
+      const pageRows = rows.slice(start, start + itemsPerPage);
+
+      if (pageRows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colSpan="${TARGET_COLUMNS.length + 1}" class="px-4 py-8 text-center text-slate-500 italic">
+              ไม่พบข้อมูลที่ตรงตามเงื่อนไข
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      pageRows.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-700/30 transition-colors";
+        
+        let html = `<td class="px-4 py-2.5 font-medium text-blue-300 sticky left-0 bg-slate-800/95 border-r border-slate-700/80 whitespace-nowrap">${row["วันที่"]}</td>`;
+        
+        TARGET_COLUMNS.forEach(col => {
+          const val = row[col];
+          const displayVal = (val !== null && typeof val === 'number') ? val.toFixed(4) : '-';
+          const styleClass = val === null ? 'text-slate-600' : 'text-slate-200';
+          html += `<td class="px-4 py-2.5 text-right whitespace-nowrap ${styleClass}">${displayVal}</td>`;
+        });
+
+        tr.innerHTML = html;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Pagination Events
+    document.getElementById('btnPrevPage').addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        updateDashboard();
+      }
+    });
+
+    document.getElementById('btnNextPage').addEventListener('click', () => {
+      const rows = getFilteredRows();
+      const totalPages = Math.ceil(rows.length / itemsPerPage) || 1;
+      if (currentPage < totalPages) {
+        currentPage++;
+        updateDashboard();
+      }
+    });
+
+    // Search Input Event
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      currentPage = 1;
+      updateDashboard();
+    });
+
+    // Export Processed Workbook to Excel (.xlsx) matching Python openpyxl output formatting
+    document.getElementById('btnExportExcel').addEventListener('click', () => {
+      if (Object.keys(processedData).length === 0) return;
+
+      const wb = XLSX.utils.book_new();
+
+      Object.entries(processedData).forEach(([sheetName, rows]) => {
+        const headers = ["วันที่", ...TARGET_COLUMNS];
+        const dataMatrix = [headers];
+
+        rows.forEach(r => {
+          const rowVals = [r["วันที่"]];
+          TARGET_COLUMNS.forEach(col => {
+            rowVals.push(r[col] !== null ? r[col] : "");
+          });
+          dataMatrix.push(rowVals);
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet(dataMatrix);
+        ws['!cols'] = [{ wch: 14 }, ...TARGET_COLUMNS.map(() => ({ wch: 18 }))];
+
+        const safeSheetName = sheetName.substring(0, 31).replace(/[/\\?*:[\]]/g, '-');
+        XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
+      });
+
+      XLSX.writeFile(wb, "โครงสร้างราคาน้ำมัน_แยกตามประเภท.xlsx");
+      log("บันทึกไฟล์ Excel โครงสร้างราคาน้ำมัน_แยกตามประเภท.xlsx สำเร็จ!", "success");
+    });
+
+    // Export Active Fuel Tab to CSV
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      if (!currentFuelTab || !processedData[currentFuelTab]) return;
+      const rows = processedData[currentFuelTab];
+      const headers = ["วันที่", ...TARGET_COLUMNS];
+      
+      let csvContent = "\uFEFF" + headers.join(",") + "\n";
+      rows.forEach(r => {
+        const line = [r["วันที่"], ...TARGET_COLUMNS.map(col => r[col] !== null ? r[col] : "")].join(",");
+        csvContent += line + "\n";
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `${currentFuelTab}_โครงสร้างราคา.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      log(`ดาวน์โหลดไฟล์ CSV สำหรับ ${currentFuelTab} สำเร็จ!`, "success");
+    });
+  </script>
+</body>
+</html>
