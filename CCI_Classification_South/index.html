@@ -4,9 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>CCI Report Studio</title>
-  <!-- SheetJS สำหรับอ่านไฟล์ดิบ CCI (รองรับไฟล์ขนาดใหญ่/Excel Table/XML รูปแบบใหม่ได้เสถียรและเร็ว) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <!-- ExcelJS สำหรับแก้ไขไฟล์ต้นแบบโดยคงสไตล์และโครงสร้างแถว 1-2 ครบถ้วน -->
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +44,6 @@
       flex-direction: column;
     }
 
-    /* Apple-style Frosted Glass Navigation Bar */
     nav {
       position: sticky;
       top: 0;
@@ -95,7 +92,6 @@
       color: var(--text-secondary);
     }
 
-    /* Main Container */
     main {
       flex: 1;
       width: 100%;
@@ -104,7 +100,6 @@
       padding: 44px 24px 80px;
     }
 
-    /* Hero Header */
     .hero {
       text-align: center;
       margin-bottom: 40px;
@@ -134,7 +129,6 @@
       margin: 0 auto;
     }
 
-    /* Bento Grid for File Dropzones */
     .bento-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -240,7 +234,6 @@
       display: none;
     }
 
-    /* Output & Action Card */
     .action-card {
       background: var(--bg-card);
       border-radius: var(--radius-xl);
@@ -344,7 +337,6 @@
       background: #e8e8ed;
     }
 
-    /* Live Summary Metrics Strip */
     .metrics-grid {
       display: none;
       grid-template-columns: repeat(4, 1fr);
@@ -383,7 +375,21 @@
       margin-top: 2px;
     }
 
-    /* Status Toast Bar */
+    .diag-strip {
+      display: none;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      background: #f8f9fb;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 14px;
+      line-height: 1.6;
+    }
+
+    .diag-strip.visible {
+      display: block;
+    }
+
     .status-bar {
       display: flex;
       align-items: center;
@@ -431,7 +437,6 @@
       50% { opacity: 0.4; transform: scale(0.85); }
     }
 
-    /* Data Preview Section (Apple Segmented Control + Clean Table) */
     .preview-card {
       display: none;
       background: var(--bg-card);
@@ -467,7 +472,6 @@
       margin-top: 2px;
     }
 
-    /* Apple Segmented Control */
     .segmented-control {
       display: inline-flex;
       background: var(--bg-page);
@@ -495,7 +499,6 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
     }
 
-    /* Search Filter in Preview */
     .preview-toolbar {
       display: flex;
       justify-content: space-between;
@@ -541,7 +544,6 @@
       color: var(--text-secondary);
     }
 
-    /* Clean Apple Table */
     .table-wrapper {
       width: 100%;
       max-height: 460px;
@@ -589,7 +591,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Hierarchy row styling in preview */
     tr.row-prov {
       background: rgba(0, 113, 227, 0.06);
       font-weight: 700;
@@ -621,28 +622,24 @@
 </head>
 <body>
 
-  <!-- Frosted Glass Top Bar -->
   <nav>
     <div class="nav-inner">
       <div class="nav-title">
         <span>CCI Report Studio</span>
-        <span class="nav-badge">Hybrid Engine</span>
+        <span class="nav-badge">Auto-Detect Engine</span>
       </div>
-      <div class="nav-meta">รองรับไฟล์ CCI รูปแบบใหม่ (Excel Table / 100+ คอลัมน์)</div>
+      <div class="nav-meta">รองรับการจับคู่ชื่อพื้นที่อัตโนมัติ (ตัดคำนำหน้า จ./อ./ต./แขวง/เขต)</div>
     </div>
   </nav>
 
   <main>
-    <!-- Hero Typography -->
     <section class="hero">
       <div class="hero-eyebrow">Automated CPI / CCI Workflow</div>
       <h1>อัปเดตรายงานจำนวนการคีย์ข้อมูล</h1>
       <p>ลากวางไฟล์ข้อมูลดิบและไฟล์ต้นแบบ ตรวจสอบตัวอย่างผลลัพธ์บนหน้าเว็บได้ทันทีก่อนกดดาวน์โหลดไฟล์ Excel</p>
     </section>
 
-    <!-- Bento Grid Upload Cards -->
     <div class="bento-grid">
-      <!-- Card 1: Raw CCI -->
       <div class="drop-card" id="dropCci" onclick="document.getElementById('fileCci').click()">
         <span class="step-pill">ขั้นตอนที่ 1</span>
         <div class="icon-circle">
@@ -659,7 +656,6 @@
         <input type="file" id="fileCci" accept=".xlsx,.xls"/>
       </div>
 
-      <!-- Card 2: Template -->
       <div class="drop-card" id="dropTpl" onclick="document.getElementById('fileTemplate').click()">
         <span class="step-pill">ขั้นตอนที่ 2</span>
         <div class="icon-circle">
@@ -676,7 +672,6 @@
       </div>
     </div>
 
-    <!-- Output & Action Card -->
     <div class="action-card">
       <div class="output-row">
         <div class="input-group">
@@ -702,7 +697,6 @@
         </div>
       </div>
 
-      <!-- Summary Metrics -->
       <div class="metrics-grid" id="metricsGrid">
         <div class="metric-box">
           <div class="metric-value" id="statRows">0</div>
@@ -710,11 +704,11 @@
         </div>
         <div class="metric-box">
           <div class="metric-value" id="statProvs">0</div>
-          <div class="metric-label">จังหวัดที่มีข้อมูล</div>
+          <div class="metric-label">จังหวัดในไฟล์ดิบ</div>
         </div>
         <div class="metric-box">
-          <div class="metric-value" id="statSubdists">0</div>
-          <div class="metric-label">ตำบลที่มีข้อมูล</div>
+          <div class="metric-value" id="statMatched">0</div>
+          <div class="metric-label">รายการที่จับคู่ลงตารางได้</div>
         </div>
         <div class="metric-box">
           <div class="metric-value" id="statOfficers">0</div>
@@ -722,14 +716,14 @@
         </div>
       </div>
 
-      <!-- Status Bar -->
+      <div class="diag-strip" id="diagStrip"></div>
+
       <div class="status-bar" id="statusBar">
         <span class="status-dot"></span>
         <span id="log">พร้อมทำงาน — เลือกไฟล์ทั้ง 2 ไฟล์ หรือกดดูตัวอย่างข้อมูลได้ทันที</span>
       </div>
     </div>
 
-    <!-- Preview Table Card -->
     <section class="preview-card" id="previewCard">
       <div class="preview-header">
         <div class="preview-title-wrap">
@@ -764,17 +758,9 @@
   </main>
 
   <script>
-    // เก็บข้อมูลสำหรับแสดงตัวอย่างบนหน้าเว็บ
-    let previewStore = {
-      nam: [],
-      sum: [],
-      raw: []
-    };
+    let previewStore = { nam: [], sum: [], raw: [] };
     let currentTab = "nam";
 
-    // ---------------------------------------------------------
-    // 1. UI & Drag-and-Drop Handlers
-    // ---------------------------------------------------------
     function setupDropZone(dropId, inputId, labelId) {
       const dropEl = document.getElementById(dropId);
       const inputEl = document.getElementById(inputId);
@@ -866,14 +852,14 @@
         thead.innerHTML = `
           <tr>
             <th>แถวที่</th>
-            <th>ชื่อเจ้าหน้าที่ (fullNameOfficer)</th>
+            <th>ชื่อเจ้าหน้าที่ (Officer)</th>
             <th>จังหวัด (Province)</th>
             <th>อำเภอ (District)</th>
             <th>ตำบล (SubDistrict)</th>
           </tr>`;
       }
 
-      const displayLimit = 250;
+      const displayLimit = 300;
       const sliced = filtered.slice(0, displayLimit);
 
       for (const item of sliced) {
@@ -901,9 +887,6 @@
       }
     }
 
-    // ---------------------------------------------------------
-    // 2. ฟังก์ชันจัดการข้อความและคัดลอกสไตล์เซลล์
-    // ---------------------------------------------------------
     function extractCellText(val) {
       if (val === null || val === undefined) return "";
       if (typeof val === "object") {
@@ -918,13 +901,28 @@
       const raw = extractCellText(val);
       if (!raw) return "";
       let text = raw.normalize("NFC");
-      // ลบอักขระช่องว่างพิเศษ เช่น non-breaking space ( ) และ zero-width characters
-      text = text.replace(/[ ​⁠﻿]/g, " ");
+      text = text.replace(/[ ​-‍﻿]/g, " ");
       return text.trim().split(/\s+/).filter(Boolean).join(" ");
     }
 
     function keyStr(val) {
       return cleanStr(val).replace(/\s+/g, "");
+    }
+
+    // ตัดคำนำหน้าเขตปกครอง (จ., จังหวัด, อ., อำเภอ, เขต, ต., ตำบล, แขวง) เพื่อให้จับคู่ได้แม้รูปแบบคำนำหน้าต่างกัน
+    function areaKey(val, level = "any") {
+      let s = keyStr(val);
+      if (!s) return "";
+      if (level === "prov" || level === "any") {
+        s = s.replace(/^(จังหวัด|จ\.)/, "");
+      }
+      if (level === "dist" || level === "any") {
+        s = s.replace(/^(อำเภอ|อ\.|เขต)/, "");
+      }
+      if (level === "subdist" || level === "any") {
+        s = s.replace(/^(ตำบล|ต\.|แขวง)/, "");
+      }
+      return s;
     }
 
     function cloneStyle(styleObj) {
@@ -941,9 +939,62 @@
       if (srcStyle.numFmt) dstCell.numFmt = srcStyle.numFmt;
     }
 
-    // ---------------------------------------------------------
-    // 3. ฟังก์ชันหลักในการประมวลผล (รองรับทั้ง Preview และ Download)
-    // ---------------------------------------------------------
+    // ตรวจหาแถวหัวตารางและคอลัมน์ในไฟล์ดิบ CCI อัตโนมัติ
+    function detectCciColumns(cciRows) {
+      const officerAliases = ["fullnameofficer", "officer", "officername", "ชื่อเจ้าหน้าที่", "เจ้าหน้าที่", "ผู้สำรวจ", "ผู้สัมภาษณ์"];
+      const provAliases = ["province", "provincename", "จังหวัด"];
+      const distAliases = ["district", "districtname", "amphoe", "อำเภอ", "เขต"];
+      const subdistAliases = ["subdistrict", "sub_district", "subdistrictname", "tambon", "ตำบล", "แขวง"];
+
+      for (let r = 0; r < Math.min(10, cciRows.length); r++) {
+        const row = cciRows[r] || [];
+        const norm = row.map(c => cleanStr(c).toLowerCase().replace(/[\s_]+/g, ""));
+        const idxP = norm.findIndex(h => provAliases.some(a => h === a || h.includes(a)));
+        const idxD = norm.findIndex(h => distAliases.some(a => h === a));
+        const idxS = norm.findIndex(h => subdistAliases.some(a => h === a));
+        const idxO = norm.findIndex(h => officerAliases.some(a => h === a || h.includes(a)));
+
+        if (idxP !== -1 && idxS !== -1) {
+          return {
+            headerRowIdx: r,
+            idxOfficer: idxO !== -1 ? idxO : 7,
+            idxProv: idxP,
+            idxDist: idxD !== -1 ? idxD : idxP + 1,
+            idxSubdist: idxS,
+            detected: true,
+            headerNames: {
+              officer: cleanStr(row[idxO !== -1 ? idxO : 7]) || `Col ${idxO + 1}`,
+              prov: cleanStr(row[idxP]) || `Col ${idxP + 1}`,
+              dist: cleanStr(row[idxD !== -1 ? idxD : idxP + 1]) || `Col ${idxD + 1}`,
+              subdist: cleanStr(row[idxS]) || `Col ${idxS + 1}`
+            }
+          };
+        }
+      }
+
+      // ค่าเริ่มต้นคอลัมน์ H(7), I(8), J(9), K(10)
+      return {
+        headerRowIdx: 0,
+        idxOfficer: 7,
+        idxProv: 8,
+        idxDist: 9,
+        idxSubdist: 10,
+        detected: false,
+        headerNames: { officer: "H (7)", prov: "I (8)", dist: "J (9)", subdist: "K (10)" }
+      };
+    }
+
+    function colLetter(colNum1Based) {
+      let n = colNum1Based;
+      let s = "";
+      while (n > 0) {
+        const m = (n - 1) % 26;
+        s = String.fromCharCode(65 + m) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
     async function processExcel(shouldDownload = true) {
       const fileCciInput = document.getElementById("fileCci").files[0];
       const fileTplInput = document.getElementById("fileTemplate").files[0];
@@ -963,11 +1014,9 @@
       btnPv.disabled = true;
       logMsg("กำลังอ่านข้อมูล CCI และคำนวณโครงสร้าง...", "working");
 
-      // หน่วง 20ms เพื่อให้ UI อัปเดตสถานะ working ทันก่อนประมวลผลไฟล์ใหญ่
       await new Promise(r => setTimeout(r, 20));
 
       try {
-        // ใช้ SheetJS อ่านไฟล์ดิบ CCI (ป้องกัน error จาก Excel Table / numFmtId="0" / ไฟล์ขนาดใหญ่)
         const cciBuffer = await fileCciInput.arrayBuffer();
         const wbCci = XLSX.read(new Uint8Array(cciBuffer), { type: "array" });
 
@@ -977,18 +1026,13 @@
           throw new Error("ไม่พบข้อมูลชีตในไฟล์ CCI");
         }
 
-        // แปลงชีตเป็น 2D Array (เร็วและแม่นยำ)
         const cciRows = XLSX.utils.sheet_to_json(wsCci, { header: 1, defval: "" });
         if (cciRows.length < 2) {
           throw new Error("ไฟล์ CCI ไม่มีข้อมูลแถวรายการ");
         }
 
-        // ตรวจหาตำแหน่งคอลัมน์จากแถวหัวตาราง (แถว 0) หากไม่พบให้ใช้ค่าเริ่มต้น H(7), I(8), J(9), K(10)
-        const headerRow = cciRows[0].map(h => cleanStr(h).toLowerCase());
-        const idxOfficer = headerRow.indexOf("fullnameofficer") !== -1 ? headerRow.indexOf("fullnameofficer") : 7;
-        const idxProv = headerRow.indexOf("province") !== -1 ? headerRow.indexOf("province") : 8;
-        const idxDist = headerRow.indexOf("district") !== -1 ? headerRow.indexOf("district") : 9;
-        const idxSubdist = headerRow.indexOf("subdistrict") !== -1 ? headerRow.indexOf("subdistrict") : 10;
+        const colInfo = detectCciColumns(cciRows);
+        const { headerRowIdx, idxOfficer, idxProv, idxDist, idxSubdist } = colInfo;
 
         const provCounts = new Map();
         const distCounts = new Map();
@@ -999,7 +1043,7 @@
         const rawPreviewRows = [];
         let cciRowsCount = 0;
 
-        for (let r = 1; r < cciRows.length; r++) {
+        for (let r = headerRowIdx + 1; r < cciRows.length; r++) {
           const row = cciRows[r];
           if (!row || row.length === 0) continue;
 
@@ -1025,9 +1069,9 @@
             });
           }
 
-          const kp = keyStr(provRaw);
-          const kd = keyStr(distRaw);
-          const ks = keyStr(subdistRaw);
+          const kp = areaKey(provRaw, "prov");
+          const kd = areaKey(distRaw, "dist");
+          const ks = areaKey(subdistRaw, "subdist");
           const ko = keyStr(offClean);
           uniqueOfficers.add(ko);
 
@@ -1048,7 +1092,7 @@
           dispMap.set(offClean, (dispMap.get(offClean) || 0) + 1);
         }
 
-        // ใช้ ExcelJS อัปเดตไฟล์ต้นแบบตั้งแต่แถวที่ 3 เป็นต้นไป (คงสไตล์และแถว 1-2 เดิม)
+        // โหลดไฟล์ต้นแบบด้วย ExcelJS
         const tplBuffer = await fileTplInput.arrayBuffer();
         const wbTarget = new ExcelJS.Workbook();
         await wbTarget.xlsx.load(tplBuffer);
@@ -1058,7 +1102,17 @@
 
         // --- 4.1 ชีต 'สรุปตามพื้นที่' ---
         const wsSum = wbTarget.worksheets.find(s => s.name.startsWith("สรุปตามพื้นที่"));
+        let sumCountCol = 4; // ค่าเริ่มต้นคอลัมน์ D
         if (wsSum) {
+          // ตรวจหาคอลัมน์ตัวเลขจากแถวที่ 2 (ถ้ามีหัวคอลัมน์ต่อจาก C)
+          const sumHeader2 = wsSum.getRow(2);
+          for (let c = 4; c <= Math.max(6, wsSum.columnCount); c++) {
+            if (cleanStr(sumHeader2.getCell(c).value)) {
+              sumCountCol = c;
+              break;
+            }
+          }
+
           let currP = "";
           let currD = "";
           for (let r = 3; r <= wsSum.rowCount; r++) {
@@ -1079,9 +1133,9 @@
               currD = d;
             }
 
-            const kp = keyStr(currP);
-            const kd = keyStr(currD);
-            const ks = keyStr(s);
+            const kp = areaKey(currP, "prov");
+            const kd = areaKey(currD, "dist");
+            const ks = areaKey(s, "subdist");
 
             let cnt = 0;
             let rowClass = "";
@@ -1089,7 +1143,7 @@
               cnt = subdistCounts.get(`${kp}|${kd}|${ks}`) || 0;
               rowClass = "row-subdist";
             } else if (valB !== null && valB !== undefined && d !== "") {
-              if (d === "รวม") {
+              if (d === "รวม" || d.startsWith("รวม")) {
                 cnt = cciRowsCount;
                 rowClass = "row-total";
               } else {
@@ -1097,10 +1151,18 @@
                 rowClass = "row-dist";
               }
             } else if (valA !== null && valA !== undefined && p !== "") {
-              cnt = provCounts.get(kp) || 0;
-              rowClass = "row-prov";
+              if (p === "รวม" || p.startsWith("รวม")) {
+                cnt = cciRowsCount;
+                rowClass = "row-total";
+              } else {
+                cnt = provCounts.get(kp) || 0;
+                rowClass = "row-prov";
+              }
             }
-            row.getCell(4).value = cnt;
+
+            const targetCell = row.getCell(sumCountCol);
+            targetCell.value = cnt;
+            if (!targetCell.numFmt) targetCell.numFmt = "#,##0";
 
             if (p || d || s) {
               sumPreviewRows.push({
@@ -1123,10 +1185,60 @@
           throw new Error("ไม่พบชีตที่ขึ้นต้นด้วย 'รายชื่อ' ในไฟล์ต้นแบบ");
         }
 
-        const sampleOfficerStyles = [];
-        const row7 = wsNam.getRow(7);
-        for (let c = 1; c <= 5; c++) {
-          sampleOfficerStyles.push(cloneStyle(row7.getCell(c).style));
+        // ตรวจหาคอลัมน์ตัวเลขในชีต 'รายชื่อ' จากแถวที่ 2 (ปกติคือคอลัมน์ E = 5)
+        let namCountCol = 5;
+        const namHeader2 = wsNam.getRow(2);
+        for (let c = 5; c <= Math.max(7, wsNam.columnCount); c++) {
+          if (cleanStr(namHeader2.getCell(c).value)) {
+            namCountCol = c;
+            break;
+          }
+        }
+        const namCountColLetter = colLetter(namCountCol);
+
+        // ค้นหาสไตล์ของแถวรายชื่อเจ้าหน้าที่จากไฟล์ต้นแบบ
+        let sampleOfficerStyles = null;
+        let sampleSubdistStyles = null;
+        for (let r = 3; r <= wsNam.rowCount; r++) {
+          const checkRow = wsNam.getRow(r);
+          const vA = cleanStr(checkRow.getCell(1).value);
+          const vB = cleanStr(checkRow.getCell(2).value);
+          const vC = cleanStr(checkRow.getCell(3).value);
+          const vD = cleanStr(checkRow.getCell(4).value);
+
+          if (!vA && !vB && vC && !sampleSubdistStyles) {
+            sampleSubdistStyles = [];
+            for (let c = 1; c <= namCountCol; c++) {
+              sampleSubdistStyles.push(cloneStyle(checkRow.getCell(c).style));
+            }
+          }
+          if (!vA && !vB && !vC && vD) {
+            sampleOfficerStyles = [];
+            for (let c = 1; c <= namCountCol; c++) {
+              sampleOfficerStyles.push(cloneStyle(checkRow.getCell(c).style));
+            }
+            break;
+          }
+        }
+        if (!sampleOfficerStyles) {
+          sampleOfficerStyles = sampleSubdistStyles
+            ? sampleSubdistStyles.map((st, idx) => {
+                const cloned = cloneStyle(st);
+                cloned.fill = { type: "pattern", pattern: "none" };
+                if (cloned.font) {
+                  cloned.font.bold = false;
+                  cloned.font.color = { argb: "FF000000" };
+                }
+                if (idx === 3) {
+                  cloned.alignment = { ...(cloned.alignment || {}), horizontal: "left", vertical: "middle" };
+                }
+                if (idx === namCountCol - 1) {
+                  cloned.alignment = { ...(cloned.alignment || {}), horizontal: "right", vertical: "middle" };
+                  cloned.numFmt = "#,##0";
+                }
+                return cloned;
+              })
+            : Array.from({ length: namCountCol }, () => ({}));
         }
 
         const templateRows = [];
@@ -1135,7 +1247,7 @@
           const row = wsNam.getRow(r);
           const vals = [];
           const styles = [];
-          for (let c = 1; c <= 5; c++) {
+          for (let c = 1; c <= namCountCol; c++) {
             const cell = row.getCell(c);
             vals.push(cell.value);
             styles.push(cloneStyle(cell.style));
@@ -1174,24 +1286,38 @@
           const bStr = cleanStr(b);
           const cStr = cleanStr(cVal);
 
-          if (bStr === "รวม" && !pStr) {
+          if ((bStr === "รวม" || bStr.startsWith("รวม")) && !pStr) {
+            if (distRowIdx !== null && distSubdistRows.length > 0) {
+              wsNam.getRow(distRowIdx).getCell(namCountCol).value = {
+                formula: `SUM(${distSubdistRows.map(r => `${namCountColLetter}${r}`).join(",")})`,
+                result: distRunningSum
+              };
+            }
+            if (provRowIdx !== null && provDistRows.length > 0) {
+              wsNam.getRow(provRowIdx).getCell(namCountCol).value = {
+                formula: `SUM(${provDistRows.map(r => `${namCountColLetter}${r}`).join(",")})`,
+                result: provRunningSum
+              };
+            }
             if (distPreviewIdx !== null) namPreviewRows[distPreviewIdx].cells[4] = distRunningSum;
             if (provPreviewIdx !== null) namPreviewRows[provPreviewIdx].cells[4] = provRunningSum;
 
             const rObj = wsNam.getRow(currRow);
             rObj.getCell(2).value = b;
-            rObj.getCell(5).value = allProvRows.length > 0
-              ? { formula: `SUM(${allProvRows.map(r => `E${r}`).join(",")})` }
+            const totalVal = allProvRows.length > 0 ? grandRunningSum : cciRowsCount;
+            rObj.getCell(namCountCol).value = allProvRows.length > 0
+              ? { formula: `SUM(${allProvRows.map(r => `${namCountColLetter}${r}`).join(",")})`, result: totalVal }
               : cciRowsCount;
 
-            for (let c = 1; c <= 5; c++) {
+            for (let c = 1; c <= namCountCol; c++) {
               copyCellStyle(styles[c - 1], rObj.getCell(c));
             }
+            if (!rObj.getCell(namCountCol).numFmt) rObj.getCell(namCountCol).numFmt = "#,##0";
             if (height) rObj.height = height;
 
             namPreviewRows.push({
               rowClass: "row-total",
-              cells: ["", bStr, "", "", allProvRows.length > 0 ? grandRunningSum : cciRowsCount]
+              cells: ["", bStr, "", "", totalVal]
             });
 
             currRow++;
@@ -1200,13 +1326,15 @@
 
           if (pStr) {
             if (distRowIdx !== null && distSubdistRows.length > 0) {
-              wsNam.getRow(distRowIdx).getCell(5).value = {
-                formula: `SUM(${distSubdistRows.map(r => `E${r}`).join(",")})`
+              wsNam.getRow(distRowIdx).getCell(namCountCol).value = {
+                formula: `SUM(${distSubdistRows.map(r => `${namCountColLetter}${r}`).join(",")})`,
+                result: distRunningSum
               };
             }
             if (provRowIdx !== null && provDistRows.length > 0) {
-              wsNam.getRow(provRowIdx).getCell(5).value = {
-                formula: `SUM(${provDistRows.map(r => `E${r}`).join(",")})`
+              wsNam.getRow(provRowIdx).getCell(namCountCol).value = {
+                formula: `SUM(${provDistRows.map(r => `${namCountColLetter}${r}`).join(",")})`,
+                result: provRunningSum
               };
             }
             if (distPreviewIdx !== null) namPreviewRows[distPreviewIdx].cells[4] = distRunningSum;
@@ -1227,10 +1355,11 @@
 
             const rObj = wsNam.getRow(currRow);
             rObj.getCell(1).value = a;
-            rObj.getCell(5).value = 0;
-            for (let c = 1; c <= 5; c++) {
+            rObj.getCell(namCountCol).value = 0;
+            for (let c = 1; c <= namCountCol; c++) {
               copyCellStyle(styles[c - 1], rObj.getCell(c));
             }
+            if (!rObj.getCell(namCountCol).numFmt) rObj.getCell(namCountCol).numFmt = "#,##0";
             if (height) rObj.height = height;
 
             namPreviewRows.push({
@@ -1242,8 +1371,9 @@
 
           } else if (bStr) {
             if (distRowIdx !== null && distSubdistRows.length > 0) {
-              wsNam.getRow(distRowIdx).getCell(5).value = {
-                formula: `SUM(${distSubdistRows.map(r => `E${r}`).join(",")})`
+              wsNam.getRow(distRowIdx).getCell(namCountCol).value = {
+                formula: `SUM(${distSubdistRows.map(r => `${namCountColLetter}${r}`).join(",")})`,
+                result: distRunningSum
               };
             }
             if (distPreviewIdx !== null) namPreviewRows[distPreviewIdx].cells[4] = distRunningSum;
@@ -1258,10 +1388,11 @@
 
             const rObj = wsNam.getRow(currRow);
             rObj.getCell(2).value = b;
-            rObj.getCell(5).value = 0;
-            for (let c = 1; c <= 5; c++) {
+            rObj.getCell(namCountCol).value = 0;
+            for (let c = 1; c <= namCountCol; c++) {
               copyCellStyle(styles[c - 1], rObj.getCell(c));
             }
+            if (!rObj.getCell(namCountCol).numFmt) rObj.getCell(namCountCol).numFmt = "#,##0";
             if (height) rObj.height = height;
 
             namPreviewRows.push({
@@ -1272,9 +1403,9 @@
             currRow++;
 
           } else if (cStr) {
-            const kp = keyStr(currP);
-            const kd = keyStr(currD);
-            const ks = keyStr(cStr);
+            const kp = areaKey(currP, "prov");
+            const kd = areaKey(currD, "dist");
+            const ks = areaKey(cStr, "subdist");
             const subKey = `${kp}|${kd}|${ks}`;
 
             const subCnt = subdistCounts.get(subKey) || 0;
@@ -1285,10 +1416,11 @@
 
             const rObj = wsNam.getRow(currRow);
             rObj.getCell(3).value = cVal;
-            rObj.getCell(5).value = subCnt;
-            for (let c = 1; c <= 5; c++) {
+            rObj.getCell(namCountCol).value = subCnt;
+            for (let c = 1; c <= namCountCol; c++) {
               copyCellStyle(styles[c - 1], rObj.getCell(c));
             }
+            if (!rObj.getCell(namCountCol).numFmt) rObj.getCell(namCountCol).numFmt = "#,##0";
             if (height) rObj.height = height;
 
             namPreviewRows.push({
@@ -1324,10 +1456,11 @@
             for (const off of officerList) {
               const offRow = wsNam.getRow(currRow);
               offRow.getCell(4).value = off.dispName;
-              offRow.getCell(5).value = off.offCnt;
-              for (let c = 1; c <= 5; c++) {
+              offRow.getCell(namCountCol).value = off.offCnt;
+              for (let c = 1; c <= namCountCol; c++) {
                 copyCellStyle(sampleOfficerStyles[c - 1], offRow.getCell(c));
               }
+              if (!offRow.getCell(namCountCol).numFmt) offRow.getCell(namCountCol).numFmt = "#,##0";
               if (height) offRow.height = height;
 
               namPreviewRows.push({
@@ -1341,13 +1474,15 @@
         }
 
         if (distRowIdx !== null && distSubdistRows.length > 0) {
-          wsNam.getRow(distRowIdx).getCell(5).value = {
-            formula: `SUM(${distSubdistRows.map(r => `E${r}`).join(",")})`
+          wsNam.getRow(distRowIdx).getCell(namCountCol).value = {
+            formula: `SUM(${distSubdistRows.map(r => `${namCountColLetter}${r}`).join(",")})`,
+            result: distRunningSum
           };
         }
         if (provRowIdx !== null && provDistRows.length > 0) {
-          wsNam.getRow(provRowIdx).getCell(5).value = {
-            formula: `SUM(${provDistRows.map(r => `E${r}`).join(",")})`
+          wsNam.getRow(provRowIdx).getCell(namCountCol).value = {
+            formula: `SUM(${provDistRows.map(r => `${namCountColLetter}${r}`).join(",")})`,
+            result: provRunningSum
           };
         }
         if (distPreviewIdx !== null) namPreviewRows[distPreviewIdx].cells[4] = distRunningSum;
@@ -1362,12 +1497,17 @@
         document.getElementById("previewCard").classList.add("visible");
         renderPreviewTable();
 
-        // แสดงสรุปตัวเลขบนหน้าจอ
+        // แสดงสรุปตัวเลขและข้อมูลวินิจฉัยบนหน้าจอ
         document.getElementById("statRows").textContent = cciRowsCount.toLocaleString();
         document.getElementById("statProvs").textContent = provCounts.size.toLocaleString();
-        document.getElementById("statSubdists").textContent = subdistCounts.size.toLocaleString();
+        document.getElementById("statMatched").textContent = grandRunningSum.toLocaleString();
         document.getElementById("statOfficers").textContent = uniqueOfficers.size.toLocaleString();
         document.getElementById("metricsGrid").classList.add("visible");
+
+        const diagEl = document.getElementById("diagStrip");
+        const sampleRaw = rawPreviewRows[0] ? `${rawPreviewRows[0].cells[2]} > ${rawPreviewRows[0].cells[3]} > ${rawPreviewRows[0].cells[4]} (${rawPreviewRows[0].cells[1]})` : "-";
+        diagEl.innerHTML = `<strong>ตรวจสอบการอ่านคอลัมน์ CCI:</strong> ชีต <code>${targetSheetName}</code> (หัวตารางแถว ${headerRowIdx + 1}) | เจ้าหน้าที่: <code>${colInfo.headerNames.officer}</code> | จังหวัด: <code>${colInfo.headerNames.prov}</code> | อำเภอ: <code>${colInfo.headerNames.dist}</code> | ตำบล: <code>${colInfo.headerNames.subdist}</code><br><strong>ตัวอย่างแถวแรกที่อ่านได้:</strong> ${sampleRaw} | <strong>คอลัมน์ตัวเลขที่เขียน:</strong> ชีตสรุป = คอลัมน์ ${colLetter(sumCountCol)}, ชีตรายชื่อ = คอลัมน์ ${namCountColLetter}`;
+        diagEl.classList.add("visible");
 
         if (shouldDownload) {
           const outBuffer = await wbTarget.xlsx.writeBuffer();
@@ -1383,9 +1523,9 @@
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
 
-          logMsg(`ประมวลผลและดาวน์โหลดสำเร็จ (${cciRowsCount.toLocaleString()} รายการ): ${outputName}`, "success");
+          logMsg(`ประมวลผลและดาวน์โหลดสำเร็จ (จับคู่ลงตารางได้ ${grandRunningSum.toLocaleString()} / ${cciRowsCount.toLocaleString()} รายการ): ${outputName}`, "success");
         } else {
-          logMsg(`ประมวลผลเสร็จสิ้น (${cciRowsCount.toLocaleString()} รายการ) — ตรวจสอบตัวอย่างข้อมูลด้านล่างได้เลย`, "success");
+          logMsg(`ประมวลผลเสร็จสิ้น (จับคู่ลงตารางได้ ${grandRunningSum.toLocaleString()} / ${cciRowsCount.toLocaleString()} รายการ) — ตรวจสอบตัวอย่างด้านล่างได้เลย`, "success");
         }
       } catch (err) {
         console.error(err);
