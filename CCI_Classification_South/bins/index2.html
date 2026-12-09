@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CCI Report Studio</title>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f5f5f7;
+      --bg-card: #ffffff;
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --text-tertiary: #6e6e73;
+      --accent-blue: #0071e3;
+      --accent-blue-hover: #0077ed;
+      --accent-green: #28cd41;
+      --border-subtle: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.04), 0 2px 6px rgba(0, 0, 0, 0.02);
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-pill: 980px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Sarabun', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Apple-style Frosted Glass Navigation Bar */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 52px;
+      background: rgba(251, 251, 253, 0.8);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: 1040px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-title {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-blue);
+      background: rgba(0, 113, 227, 0.1);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 44px 24px 80px;
+    }
+
+    /* Hero Header */
+    .hero {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .hero-eyebrow {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-blue);
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 4.5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      font-size: 17px;
+      color: var(--text-tertiary);
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    /* Bento Grid for File Dropzones */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 720px) {
+      .bento-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .drop-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      padding: 30px 26px;
+      box-shadow: var(--shadow-card);
+      border: 1.5px solid transparent;
+      transition: all 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .drop-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.06);
+    }
+
+    .drop-card.dragover {
+      border-color: var(--accent-blue);
+      background: #f0f7ff;
+    }
+
+    .drop-card.has-file {
+      border-color: rgba(40, 205, 65, 0.45);
+    }
+
+    .step-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+
+    .icon-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--bg-page);
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      transition: all 0.25s ease;
+    }
+
+    .drop-card.has-file .icon-circle {
+      background: rgba(40, 205, 65, 0.12);
+      color: #1ea834;
+    }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .card-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .file-status-pill {
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-page);
+      color: var(--text-tertiary);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .drop-card.has-file .file-status-pill {
+      background: rgba(40, 205, 65, 0.12);
+      color: #158026;
+      font-weight: 600;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    /* Output & Action Card */
+    .action-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .output-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .output-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    .input-group {
+      flex: 1;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      margin-bottom: 8px;
+      padding-left: 4px;
+    }
+
+    .apple-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 16px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text-primary);
+      background: var(--bg-page);
+      border: 1.5px solid transparent;
+      border-radius: 14px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .apple-input:focus {
+      background: #ffffff;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.12);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-apple {
+      height: 48px;
+      padding: 0 24px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--accent-blue);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-apple:hover:not(:disabled) {
+      background: var(--accent-blue-hover);
+      transform: scale(1.01);
+    }
+
+    .btn-apple:disabled {
+      background: #d2d2d7;
+      color: #86868b;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--bg-page);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e8e8ed;
+    }
+
+    /* Live Summary Metrics Strip */
+    .metrics-grid {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .metrics-grid.visible {
+      display: grid;
+    }
+
+    @media (max-width: 720px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .metric-box {
+      background: var(--bg-page);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .metric-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Status Toast Bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--bg-page);
+      font-size: 14px;
+      color: var(--text-tertiary);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #86868b;
+      flex-shrink: 0;
+    }
+
+    .status-bar.working .status-dot {
+      background: var(--accent-blue);
+      animation: pulse 1.2s infinite;
+    }
+
+    .status-bar.success {
+      background: rgba(40, 205, 65, 0.1);
+      color: #158026;
+    }
+
+    .status-bar.success .status-dot {
+      background: #28cd41;
+    }
+
+    .status-bar.error {
+      background: rgba(255, 59, 48, 0.1);
+      color: #d70015;
+    }
+
+    .status-bar.error .status-dot {
+      background: #ff3b30;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Data Preview Section (Apple Segmented Control + Clean Table) */
+    .preview-card {
+      display: none;
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-card);
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .preview-card.visible {
+      display: flex;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .preview-title-wrap h2 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .preview-title-wrap p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Apple Segmented Control */
+    .segmented-control {
+      display: inline-flex;
+      background: var(--bg-page);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .segment-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 16px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .segment-btn.active {
+      background: #ffffff;
+      color: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Search Filter in Preview */
+    .preview-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 320px;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 38px;
+      padding: 0 14px 0 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-page);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .search-box input:focus {
+      background: #ffffff;
+      border-color: var(--accent-blue);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+    }
+
+    .preview-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Clean Apple Table */
+    .table-wrapper {
+      width: 100%;
+      max-height: 460px;
+      overflow: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(245, 245, 247, 0.95);
+      backdrop-filter: blur(8px);
+    }
+
+    th {
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+      color: var(--text-primary);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hierarchy row styling in preview */
+    tr.row-prov {
+      background: rgba(0, 113, 227, 0.06);
+      font-weight: 700;
+    }
+
+    tr.row-dist {
+      background: rgba(0, 0, 0, 0.025);
+      font-weight: 600;
+    }
+
+    tr.row-subdist {
+      font-weight: 500;
+    }
+
+    tr.row-officer td:nth-child(4) {
+      color: var(--accent-blue);
+    }
+
+    tr.row-total {
+      background: #1d1d1f;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    tr.row-total td {
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Frosted Glass Top Bar -->
+  <nav>
+    <div class="nav-inner">
+      <div class="nav-title">
+        <span>CCI Report Studio</span>
+        <span class="nav-badge">Excel Engine</span>
+      </div>
+      <div class="nav-meta"></div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Hero Typography -->
+    <section class="hero">
+      <div class="hero-eyebrow">Automated CPI / CCI Workflow</div>
+      <h1>อัปเดตรายงานจำนวนการคีย์ข้อมูล</h1>
+      <p>ลากวางไฟล์ข้อมูลดิบและไฟล์ต้นแบบ ตรวจสอบตัวอย่างผลลัพธ์บนหน้าเว็บได้ทันทีก่อนกดดาวน์โหลดไฟล์ Excel</p>
+    </section>
+
+    <!-- Bento Grid Upload Cards -->
+    <div class="bento-grid">
+      <!-- Card 1: Raw CCI -->
+      <div class="drop-card" id="dropCci" onclick="document.getElementById('fileCci').click()">
+        <span class="step-pill">ขั้นตอนที่ 1</span>
+        <div class="icon-circle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+        </div>
+        <div class="card-title">ไฟล์ข้อมูลดิบ CCI</div>
+        <div class="card-subtitle">ต้องมีชีตชื่อ "cci" (เช่น cci_report_.xlsx)</div>
+        <div class="file-status-pill" id="nameCci">คลิกเลือกไฟล์ หรือลากมาวางที่นี่</div>
+        <input type="file" id="fileCci" accept=".xlsx"/>
+      </div>
+
+      <!-- Card 2: Template -->
+      <div class="drop-card" id="dropTpl" onclick="document.getElementById('fileTemplate').click()">
+        <span class="step-pill">ขั้นตอนที่ 2</span>
+        <div class="icon-circle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="9" y1="21" x2="9" y2="9"></line>
+          </svg>
+        </div>
+        <div class="card-title">ไฟล์ต้นแบบรายงาน</div>
+        <div class="card-subtitle">โครงสร้างต้นฉบับ (โครงสร้างจำนวนการคีย์ข้อมูล)</div>
+        <div class="file-status-pill" id="nameTpl">คลิกเลือกไฟล์ หรือลากมาวางที่นี่ </div>
+        <input type="file" id="fileTemplate" accept=".xlsx"/>
+      </div>
+    </div>
+
+    <!-- Output & Action Card -->
+    <div class="action-card">
+      <div class="output-row">
+        <div class="input-group">
+          <label for="fileOutputName">ชื่อไฟล์ Export ใหม่ (.xlsx)</label>
+          <input type="text" class="apple-input" id="fileOutputName" value="จำนวนการคีย์ข้อมูล สรุป-รายชื่อ.xlsx"/>
+        </div>
+        <div class="btn-group">
+          <button class="btn-apple btn-secondary" id="btnPreview" onclick="processExcel(false)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span>ประมวลผลและดูตัวอย่าง</span>
+          </button>
+          <button class="btn-apple" id="btnProcess" onclick="processExcel(true)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>ประมวลผลและดาวน์โหลด</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Metrics -->
+      <div class="metrics-grid" id="metricsGrid">
+        <div class="metric-box">
+          <div class="metric-value" id="statRows">0</div>
+          <div class="metric-label">รายการคีย์ทั้งหมด</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-value" id="statProvs">0</div>
+          <div class="metric-label">จังหวัดที่มีข้อมูล</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-value" id="statSubdists">0</div>
+          <div class="metric-label">ตำบลที่มีข้อมูล</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-value" id="statOfficers">0</div>
+          <div class="metric-label">รายชื่อเจ้าหน้าที่</div>
+        </div>
+      </div>
+
+      <!-- Status Bar -->
+      <div class="status-bar" id="statusBar">
+        <span class="status-dot"></span>
+        <span id="log">พร้อมทำงาน — เลือกไฟล์ทั้ง 2 ไฟล์ หรือกดดูตัวอย่างข้อมูลได้ทันที</span>
+      </div>
+    </div>
+
+    <!-- Preview Table Card -->
+    <section class="preview-card" id="previewCard">
+      <div class="preview-header">
+        <div class="preview-title-wrap">
+          <h2>ตัวอย่างผลลัพธ์ข้อมูล (Data Preview)</h2>
+          <p id="previewSubtitle">แสดงข้อมูลจำลองตามโครงสร้างที่จะถูกเขียนลงไฟล์ Excel</p>
+        </div>
+        <div class="segmented-control">
+          <button class="segment-btn active" id="tabNam" onclick="switchPreviewTab('nam')">ชีต: รายชื่อ</button>
+          <button class="segment-btn" id="tabSum" onclick="switchPreviewTab('sum')">ชีต: สรุปตามพื้นที่</button>
+          <button class="segment-btn" id="tabRaw" onclick="switchPreviewTab('raw')">ข้อมูลดิบ CCI (20 แถวแรก)</button>
+        </div>
+      </div>
+
+      <div class="preview-toolbar">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="previewSearch" placeholder="ค้นหาจังหวัด, อำเภอ, ตำบล หรือชื่อเจ้าหน้าที่..." oninput="renderPreviewTable()"/>
+        </div>
+        <div class="preview-note" id="previewCountNote">แสดง 0 รายการ</div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead id="previewThead"></thead>
+          <tbody id="previewTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // เก็บข้อมูลสำหรับแสดงตัวอย่างบนหน้าเว็บ
+    let previewStore = {
+      nam: [],
+      sum: [],
+      raw: []
+    };
+    let currentTab = "nam";
+
+    // ---------------------------------------------------------
+    // 1. UI & Drag-and-Drop Handlers
+    // ---------------------------------------------------------
+    function setupDropZone(dropId, inputId, labelId) {
+      const dropEl = document.getElementById(dropId);
+      const inputEl = document.getElementById(inputId);
+      const labelEl = document.getElementById(labelId);
+
+      function updateFileUI(file) {
+        if (!file) return;
+        dropEl.classList.add("has-file");
+        labelEl.textContent = `✓ ${file.name}`;
+      }
+
+      inputEl.addEventListener("change", () => {
+        if (inputEl.files[0]) updateFileUI(inputEl.files[0]);
+      });
+
+      ["dragenter", "dragover"].forEach(evt => {
+        dropEl.addEventListener(evt, e => {
+          e.preventDefault();
+          dropEl.classList.add("dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach(evt => {
+        dropEl.addEventListener(evt, e => {
+          e.preventDefault();
+          dropEl.classList.remove("dragover");
+        });
+      });
+
+      dropEl.addEventListener("drop", e => {
+        const files = e.dataTransfer.files;
+        if (files && files[0]) {
+          inputEl.files = files;
+          updateFileUI(files[0]);
+        }
+      });
+    }
+
+    setupDropZone("dropCci", "fileCci", "nameCci");
+    setupDropZone("dropTpl", "fileTemplate", "nameTpl");
+
+    function logMsg(msg, state = "") {
+      const bar = document.getElementById("statusBar");
+      bar.className = "status-bar" + (state ? ` ${state}` : "");
+      document.getElementById("log").textContent = msg;
+    }
+
+    function switchPreviewTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".segment-btn").forEach(b => b.classList.remove("active"));
+      if (tab === "nam") document.getElementById("tabNam").classList.add("active");
+      if (tab === "sum") document.getElementById("tabSum").classList.add("active");
+      if (tab === "raw") document.getElementById("tabRaw").classList.add("active");
+      renderPreviewTable();
+    }
+
+    function renderPreviewTable() {
+      const thead = document.getElementById("previewThead");
+      const tbody = document.getElementById("previewTbody");
+      const query = document.getElementById("previewSearch").value.trim().toLowerCase();
+      const noteEl = document.getElementById("previewCountNote");
+
+      thead.innerHTML = "";
+      tbody.innerHTML = "";
+
+      const rows = previewStore[currentTab] || [];
+      const filtered = query
+        ? rows.filter(r => r.cells.some(c => String(c).toLowerCase().includes(query)))
+        : rows;
+
+      if (currentTab === "nam") {
+        thead.innerHTML = `
+          <tr>
+            <th>จังหวัด (A)</th>
+            <th>อำเภอ (B)</th>
+            <th>ตำบล (C)</th>
+            <th>ชื่อเจ้าหน้าที่ (D)</th>
+            <th class="num">จำนวนคีย์ (E)</th>
+          </tr>`;
+      } else if (currentTab === "sum") {
+        thead.innerHTML = `
+          <tr>
+            <th>จังหวัด (A)</th>
+            <th>อำเภอ (B)</th>
+            <th>ตำบล (C)</th>
+            <th class="num">จำนวนคีย์ (D)</th>
+          </tr>`;
+      } else {
+        thead.innerHTML = `
+          <tr>
+            <th>แถวที่</th>
+            <th>ชื่อเจ้าหน้าที่ (Col H)</th>
+            <th>จังหวัด (Col I)</th>
+            <th>อำเภอ (Col J)</th>
+            <th>ตำบล (Col K)</th>
+          </tr>`;
+      }
+
+      const displayLimit = 250;
+      const sliced = filtered.slice(0, displayLimit);
+
+      for (const item of sliced) {
+        const tr = document.createElement("tr");
+        if (item.rowClass) tr.className = item.rowClass;
+
+        item.cells.forEach((val, idx) => {
+          const td = document.createElement("td");
+          const isNumCol = (currentTab === "nam" && idx === 4) || (currentTab === "sum" && idx === 3);
+          if (isNumCol) {
+            td.className = "num";
+            td.textContent = typeof val === "number" ? val.toLocaleString() : val;
+          } else {
+            td.textContent = val;
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      }
+
+      if (filtered.length > displayLimit) {
+        noteEl.textContent = `แสดง ${displayLimit.toLocaleString()} จาก ${filtered.length.toLocaleString()} แถว (พิมพ์ค้นหาเพื่อกรองข้อมูล)`;
+      } else {
+        noteEl.textContent = `แสดงทั้งหมด ${filtered.length.toLocaleString()} แถว`;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 2. ฟังก์ชันจัดการข้อความและคัดลอกสไตล์เซลล์
+    // ---------------------------------------------------------
+    function extractCellText(val) {
+      if (val === null || val === undefined) return "";
+      if (typeof val === "object") {
+        if (val.richText) return val.richText.map(t => t.text).join("");
+        if (val.result !== undefined) return String(val.result);
+        if (val.text !== undefined) return String(val.text);
+      }
+      return String(val);
+    }
+
+    function cleanStr(val) {
+      const raw = extractCellText(val);
+      if (!raw) return "";
+      let text = raw.normalize("NFC");
+      text = text.replace(/[​⁠﻿]/g, "");
+      return text.trim().split(/\s+/).filter(Boolean).join(" ");
+    }
+
+    function keyStr(val) {
+      return cleanStr(val).replace(/\s+/g, "");
+    }
+
+    function cloneStyle(styleObj) {
+      if (!styleObj) return {};
+      return JSON.parse(JSON.stringify(styleObj));
+    }
+
+    function copyCellStyle(srcStyle, dstCell) {
+      if (!srcStyle) return;
+      if (srcStyle.font) dstCell.font = cloneStyle(srcStyle.font);
+      if (srcStyle.fill) dstCell.fill = cloneStyle(srcStyle.fill);
+      if (srcStyle.border) dstCell.border = cloneStyle(srcStyle.border);
+      if (srcStyle.alignment) dstCell.alignment = cloneStyle(srcStyle.alignment);
+      if (srcStyle.numFmt) dstCell.numFmt = srcStyle.numFmt;
+    }
+
+    // ---------------------------------------------------------
+    // 3. ฟังก์ชันหลักในการประมวลผล (รองรับทั้ง Preview และ Download)
+    // ---------------------------------------------------------
+    async function processExcel(shouldDownload = true) {
+      const fileCciInput = document.getElementById("fileCci").files[0];
+      const fileTplInput = document.getElementById("fileTemplate").files[0];
+      let outputName = document.getElementById("fileOutputName").value.trim();
+
+      if (!fileCciInput || !fileTplInput) {
+        logMsg("กรุณาเลือกไฟล์ CCI และไฟล์ต้นแบบให้ครบทั้ง 2 ไฟล์", "error");
+        return;
+      }
+      if (!outputName.endsWith(".xlsx")) {
+        outputName += ".xlsx";
+      }
+
+      const btnDl = document.getElementById("btnProcess");
+      const btnPv = document.getElementById("btnPreview");
+      btnDl.disabled = true;
+      btnPv.disabled = true;
+      logMsg("กำลังอ่านข้อมูลและคำนวณโครงสร้าง...", "working");
+
+      try {
+        // อ่านข้อมูลดิบจากชีต cci (คอลัมน์ H, I, J, K)
+        const cciBuffer = await fileCciInput.arrayBuffer();
+        const wbCci = new ExcelJS.Workbook();
+        await wbCci.xlsx.load(cciBuffer);
+
+        const wsCci = wbCci.getWorksheet("cci");
+        if (!wsCci) {
+          throw new Error("ไม่พบชีตชื่อ 'cci' ในไฟล์ข้อมูลดิบ");
+        }
+
+        const provCounts = new Map();
+        const distCounts = new Map();
+        const subdistCounts = new Map();
+        const subdistOfficers = new Map();
+        const officerDisplay = new Map();
+        const uniqueOfficers = new Set();
+        const rawPreviewRows = [];
+        let cciRowsCount = 0;
+
+        for (let r = 2; r <= wsCci.rowCount; r++) {
+          const row = wsCci.getRow(r);
+          const officerRaw = row.getCell(8).value;  // คอลัมน์ H: fullNameOfficer
+          const provRaw = row.getCell(9).value;     // คอลัมน์ I: จังหวัด
+          const distRaw = row.getCell(10).value;    // คอลัมน์ J: อำเภอ
+          const subdistRaw = row.getCell(11).value; // คอลัมน์ K: ตำบล
+
+          if (!cleanStr(officerRaw) && !cleanStr(provRaw) && !cleanStr(distRaw) && !cleanStr(subdistRaw)) {
+            continue;
+          }
+          cciRowsCount++;
+
+          const offClean = cleanStr(officerRaw) || "(ไม่ระบุ)";
+          const pClean = cleanStr(provRaw);
+          const dClean = cleanStr(distRaw);
+          const sClean = cleanStr(subdistRaw);
+
+          if (rawPreviewRows.length < 20) {
+            rawPreviewRows.push({
+              rowClass: "",
+              cells: [`แถว ${r}`, offClean, pClean, dClean, sClean]
+            });
+          }
+
+          const kp = keyStr(provRaw);
+          const kd = keyStr(distRaw);
+          const ks = keyStr(subdistRaw);
+          const ko = keyStr(offClean);
+          uniqueOfficers.add(ko);
+
+          const distKey = `${kp}|${kd}`;
+          const subKey = `${kp}|${kd}|${ks}`;
+          const offKey = `${kp}|${kd}|${ks}|${ko}`;
+
+          provCounts.set(kp, (provCounts.get(kp) || 0) + 1);
+          distCounts.set(distKey, (distCounts.get(distKey) || 0) + 1);
+          subdistCounts.set(subKey, (subdistCounts.get(subKey) || 0) + 1);
+
+          if (!subdistOfficers.has(subKey)) subdistOfficers.set(subKey, new Map());
+          const offMap = subdistOfficers.get(subKey);
+          offMap.set(ko, (offMap.get(ko) || 0) + 1);
+
+          if (!officerDisplay.has(offKey)) officerDisplay.set(offKey, new Map());
+          const dispMap = officerDisplay.get(offKey);
+          dispMap.set(offClean, (dispMap.get(offClean) || 0) + 1);
+        }
+
+        // อัปเดตข้อมูลตั้งแต่แถวที่ 3 เป็นต้นไป (ไม่ยุ่งกับแถว 1-2)
+        const tplBuffer = await fileTplInput.arrayBuffer();
+        const wbTarget = new ExcelJS.Workbook();
+        await wbTarget.xlsx.load(tplBuffer);
+
+        const sumPreviewRows = [];
+        const namPreviewRows = [];
+
+        // --- 4.1 ชีต 'สรุปตามพื้นที่' ---
+        const wsSum = wbTarget.worksheets.find(s => s.name.startsWith("สรุปตามพื้นที่"));
+        if (wsSum) {
+          let currP = "";
+          let currD = "";
+          for (let r = 3; r <= wsSum.rowCount; r++) {
+            const row = wsSum.getRow(r);
+            const valA = row.getCell(1).value;
+            const valB = row.getCell(2).value;
+            const valC = row.getCell(3).value;
+
+            const p = valA !== null && valA !== undefined ? cleanStr(valA) : "";
+            const d = valB !== null && valB !== undefined ? cleanStr(valB) : "";
+            const s = valC !== null && valC !== undefined ? cleanStr(valC) : "";
+
+            if (p) {
+              currP = p;
+              currD = "";
+            }
+            if (d) {
+              currD = d;
+            }
+
+            const kp = keyStr(currP);
+            const kd = keyStr(currD);
+            const ks = keyStr(s);
+
+            let cnt = 0;
+            let rowClass = "";
+            if (valC !== null && valC !== undefined && s !== "") {
+              cnt = subdistCounts.get(`${kp}|${kd}|${ks}`) || 0;
+              rowClass = "row-subdist";
+            } else if (valB !== null && valB !== undefined && d !== "") {
+              if (d === "รวม") {
+                cnt = cciRowsCount;
+                rowClass = "row-total";
+              } else {
+                cnt = distCounts.get(`${kp}|${kd}`) || 0;
+                rowClass = "row-dist";
+              }
+            } else if (valA !== null && valA !== undefined && p !== "") {
+              cnt = provCounts.get(kp) || 0;
+              rowClass = "row-prov";
+            }
+            row.getCell(4).value = cnt;
+
+            if (p || d || s) {
+              sumPreviewRows.push({
+                rowClass,
+                cells: [p, d, s, cnt]
+              });
+            }
+          }
+        }
+
+        // --- 4.2 ชีต 'รายชื่อ' ---
+        const dupSheet = wbTarget.getWorksheet("รายชื่อ (หน้า 1-40 บางส่วน)");
+        const dupSheetSpace = wbTarget.getWorksheet("รายชื่อ (หน้า 1-40 บางส่วน) ");
+        if (dupSheet && dupSheetSpace) {
+          wbTarget.removeWorksheet(dupSheet.id);
+        }
+
+        const wsNam = wbTarget.worksheets.find(s => s.name.startsWith("รายชื่อ"));
+        if (!wsNam) {
+          throw new Error("ไม่พบชีตที่ขึ้นต้นด้วย 'รายชื่อ' ในไฟล์ต้นแบบ");
+        }
+
+        const sampleOfficerStyles = [];
+        const row7 = wsNam.getRow(7);
+        for (let c = 1; c <= 5; c++) {
+          sampleOfficerStyles.push(cloneStyle(row7.getCell(c).style));
+        }
+
+        const templateRows = [];
+        const origMaxRow = wsNam.rowCount;
+        for (let r = 3; r <= origMaxRow; r++) {
+          const row = wsNam.getRow(r);
+          const vals = [];
+          const styles = [];
+          for (let c = 1; c <= 5; c++) {
+            const cell = row.getCell(c);
+            vals.push(cell.value);
+            styles.push(cloneStyle(cell.style));
+          }
+          const height = row.height;
+
+          if (!cleanStr(vals[0]) && !cleanStr(vals[1]) && !cleanStr(vals[2])) {
+            continue;
+          }
+          templateRows.push({ vals, styles, height });
+        }
+
+        if (origMaxRow >= 3) {
+          wsNam.spliceRows(3, origMaxRow - 2);
+        }
+
+        let currRow = 3;
+        let currP = "";
+        let currD = "";
+        let provRowIdx = null;
+        let distRowIdx = null;
+        let provDistRows = [];
+        let distSubdistRows = [];
+        const allProvRows = [];
+
+        // เก็บ index ใน namPreviewRows เพื่ออัปเดตตัวเลขผลรวมให้ตรงกับสูตร Excel
+        let provPreviewIdx = null;
+        let distPreviewIdx = null;
+        let provRunningSum = 0;
+        let distRunningSum = 0;
+        let grandRunningSum = 0;
+
+        for (const item of templateRows) {
+          const { vals, styles, height } = item;
+          const [a, b, cVal] = vals;
+          const pStr = cleanStr(a);
+          const bStr = cleanStr(b);
+          const cStr = cleanStr(cVal);
+
+          if (bStr === "รวม" && !pStr) {
+            if (distPreviewIdx !== null) namPreviewRows[distPreviewIdx].cells[4] = distRunningSum;
+            if (provPreviewIdx !== null) namPreviewRows[provPreviewIdx].cells[4] = provRunningSum;
+
+            const rObj = wsNam.getRow(currRow);
+            rObj.getCell(2).value = b;
+            rObj.getCell(5).value = allProvRows.length > 0
+              ? { formula: `SUM(${allProvRows.map(r => `E${r}`).join(",")})` }
+              : cciRowsCount;
+
+            for (let c = 1; c <= 5; c++) {
+              copyCellStyle(styles[c - 1], rObj.getCell(c));
+            }
+            if (height) rObj.height = height;
+
+            namPreviewRows.push({
+              rowClass: "row-total",
+              cells: ["", bStr, "", "", allProvRows.length > 0 ? grandRunningSum : cciRowsCount]
+            });
+
+            currRow++;
+            continue;
+          }
+
+          if (pStr) {
+            if (distRowIdx !== null && distSubdistRows.length > 0) {
+              wsNam.getRow(distRowIdx).getCell(5).value = {
+                formula: `SUM(${distSubdistRows.map(r => `E${r}`).join(",")})`
+              };
+            }
+            if (provRowIdx !== null && provDistRows.length > 0) {
+              wsNam.getRow(provRowIdx).getCell(5).value = {
+                formula: `SUM(${provDistRows.map(r => `E${r}`).join(",")})`
+              };
+            }
+            if (distPreviewIdx !== null) namPreviewRows[distPreviewIdx].cells[4] = distRunningSum;
+            if (provPreviewIdx !== null) namPreviewRows[provPreviewIdx].cells[4] = provRunningSum;
+
+            currP = pStr;
+            currD = "";
+            provRowIdx = currRow;
+            provDistRows = [];
+            distRowIdx = null;
+            distSubdistRows = [];
+            allProvRows.push(currRow);
+
+            provPreviewIdx = namPreviewRows.length;
+            distPreviewIdx = null;
+            provRunningSum = 0;
+            distRunningSum = 0;
+
+            const rObj = wsNam.getRow(currRow);
+            rObj.getCell(1).value = a;
+            rObj.getCell(5).value = 0;
+            for (let c = 1; c <= 5; c++) {
+              copyCellStyle(styles[c - 1], rObj.getCell(c));
+            }
+            if (height) rObj.height = height;
+
+            namPreviewRows.push({
+              rowClass: "row-prov",
+              cells: [pStr, "", "", "", 0]
+            });
+
+            currRow++;
+
+          } else if (bStr) {
+            if (distRowIdx !== null && distSubdistRows.length > 0) {
+              wsNam.getRow(distRowIdx).getCell(5).value = {
+                formula: `SUM(${distSubdistRows.map(r => `E${r}`).join(",")})`
+              };
+            }
+            if (distPreviewIdx !== null) namPreviewRows[distPreviewIdx].cells[4] = distRunningSum;
+
+            currD = bStr;
+            distRowIdx = currRow;
+            distSubdistRows = [];
+            provDistRows.push(currRow);
+
+            distPreviewIdx = namPreviewRows.length;
+            distRunningSum = 0;
+
+            const rObj = wsNam.getRow(currRow);
+            rObj.getCell(2).value = b;
+            rObj.getCell(5).value = 0;
+            for (let c = 1; c <= 5; c++) {
+              copyCellStyle(styles[c - 1], rObj.getCell(c));
+            }
+            if (height) rObj.height = height;
+
+            namPreviewRows.push({
+              rowClass: "row-dist",
+              cells: ["", bStr, "", "", 0]
+            });
+
+            currRow++;
+
+          } else if (cStr) {
+            const kp = keyStr(currP);
+            const kd = keyStr(currD);
+            const ks = keyStr(cStr);
+            const subKey = `${kp}|${kd}|${ks}`;
+
+            const subCnt = subdistCounts.get(subKey) || 0;
+            distSubdistRows.push(currRow);
+            distRunningSum += subCnt;
+            provRunningSum += subCnt;
+            grandRunningSum += subCnt;
+
+            const rObj = wsNam.getRow(currRow);
+            rObj.getCell(3).value = cVal;
+            rObj.getCell(5).value = subCnt;
+            for (let c = 1; c <= 5; c++) {
+              copyCellStyle(styles[c - 1], rObj.getCell(c));
+            }
+            if (height) rObj.height = height;
+
+            namPreviewRows.push({
+              rowClass: "row-subdist",
+              cells: ["", "", cStr, "", subCnt]
+            });
+
+            currRow++;
+
+            const officersInSub = subdistOfficers.get(subKey) || new Map();
+            const officerList = Array.from(officersInSub.entries()).map(([ko, offCnt]) => {
+              const dispMap = officerDisplay.get(`${subKey}|${ko}`);
+              let bestName = ko;
+              let bestCount = -1;
+              if (dispMap) {
+                for (const [name, cnt] of dispMap.entries()) {
+                  if (cnt > bestCount) {
+                    bestCount = cnt;
+                    bestName = name;
+                  }
+                }
+              }
+              return { ko, offCnt, dispName: bestName };
+            });
+
+            officerList.sort((x, y) => {
+              if (y.offCnt !== x.offCnt) return y.offCnt - x.offCnt;
+              if (x.dispName < y.dispName) return -1;
+              if (x.dispName > y.dispName) return 1;
+              return 0;
+            });
+
+            for (const off of officerList) {
+              const offRow = wsNam.getRow(currRow);
+              offRow.getCell(4).value = off.dispName;
+              offRow.getCell(5).value = off.offCnt;
+              for (let c = 1; c <= 5; c++) {
+                copyCellStyle(sampleOfficerStyles[c - 1], offRow.getCell(c));
+              }
+              if (height) offRow.height = height;
+
+              namPreviewRows.push({
+                rowClass: "row-officer",
+                cells: ["", "", "", off.dispName, off.offCnt]
+              });
+
+              currRow++;
+            }
+          }
+        }
+
+        if (distRowIdx !== null && distSubdistRows.length > 0) {
+          wsNam.getRow(distRowIdx).getCell(5).value = {
+            formula: `SUM(${distSubdistRows.map(r => `E${r}`).join(",")})`
+          };
+        }
+        if (provRowIdx !== null && provDistRows.length > 0) {
+          wsNam.getRow(provRowIdx).getCell(5).value = {
+            formula: `SUM(${provDistRows.map(r => `E${r}`).join(",")})`
+          };
+        }
+        if (distPreviewIdx !== null) namPreviewRows[distPreviewIdx].cells[4] = distRunningSum;
+        if (provPreviewIdx !== null) namPreviewRows[provPreviewIdx].cells[4] = provRunningSum;
+
+        // อัปเดตข้อมูลตัวอย่างบนหน้าเว็บ
+        previewStore = {
+          nam: namPreviewRows,
+          sum: sumPreviewRows,
+          raw: rawPreviewRows
+        };
+        document.getElementById("previewCard").classList.add("visible");
+        renderPreviewTable();
+
+        // แสดงสรุปตัวเลขบนหน้าจอ
+        document.getElementById("statRows").textContent = cciRowsCount.toLocaleString();
+        document.getElementById("statProvs").textContent = provCounts.size.toLocaleString();
+        document.getElementById("statSubdists").textContent = subdistCounts.size.toLocaleString();
+        document.getElementById("statOfficers").textContent = uniqueOfficers.size.toLocaleString();
+        document.getElementById("metricsGrid").classList.add("visible");
+
+        if (shouldDownload) {
+          const outBuffer = await wbTarget.xlsx.writeBuffer();
+          const blob = new Blob([outBuffer], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = outputName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+
+          logMsg(`ประมวลผลและดาวน์โหลดสำเร็จ: ${outputName}`, "success");
+        } else {
+          logMsg(`ประมวลผลเสร็จสิ้น — ตรวจสอบตัวอย่างข้อมูลด้านล่างได้เลย (พร้อมดาวน์โหลดเมื่อต้องการ)`, "success");
+        }
+      } catch (err) {
+        console.error(err);
+        logMsg(`เกิดข้อผิดพลาด: ${err.message}`, "error");
+      } finally {
+        btnDl.disabled = false;
+        btnPv.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

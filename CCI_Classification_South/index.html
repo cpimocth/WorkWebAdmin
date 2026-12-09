@@ -4,6 +4,9 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>CCI Report Studio</title>
+  <!-- SheetJS สำหรับอ่านไฟล์ดิบ CCI (รองรับไฟล์ขนาดใหญ่/Excel Table/XML รูปแบบใหม่ได้เสถียรและเร็ว) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- ExcelJS สำหรับแก้ไขไฟล์ต้นแบบโดยคงสไตล์และโครงสร้างแถว 1-2 ครบถ้วน -->
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -623,9 +626,9 @@
     <div class="nav-inner">
       <div class="nav-title">
         <span>CCI Report Studio</span>
-        <span class="nav-badge">Excel Engine</span>
+        <span class="nav-badge">Hybrid Engine</span>
       </div>
-      <div class="nav-meta"></div>
+      <div class="nav-meta">รองรับไฟล์ CCI รูปแบบใหม่ (Excel Table / 100+ คอลัมน์)</div>
     </div>
   </nav>
 
@@ -651,9 +654,9 @@
           </svg>
         </div>
         <div class="card-title">ไฟล์ข้อมูลดิบ CCI</div>
-        <div class="card-subtitle">ต้องมีชีตชื่อ "cci" (เช่น cci_report_.xlsx)</div>
+        <div class="card-subtitle">ต้องมีชีตชื่อ "cci" (เช่น cci_report_2026-12-09.xlsx)</div>
         <div class="file-status-pill" id="nameCci">คลิกเลือกไฟล์ หรือลากมาวางที่นี่</div>
-        <input type="file" id="fileCci" accept=".xlsx"/>
+        <input type="file" id="fileCci" accept=".xlsx,.xls"/>
       </div>
 
       <!-- Card 2: Template -->
@@ -667,8 +670,8 @@
           </svg>
         </div>
         <div class="card-title">ไฟล์ต้นแบบรายงาน</div>
-        <div class="card-subtitle">โครงสร้างต้นฉบับ (โครงสร้างจำนวนการคีย์ข้อมูล)</div>
-        <div class="file-status-pill" id="nameTpl">คลิกเลือกไฟล์ หรือลากมาวางที่นี่ </div>
+        <div class="card-subtitle">คงโครงสร้างแถวที่ 1–2 และสไตล์เซลล์ต้นฉบับ</div>
+        <div class="file-status-pill" id="nameTpl">คลิกเลือกไฟล์ หรือลากมาวางที่นี่</div>
         <input type="file" id="fileTemplate" accept=".xlsx"/>
       </div>
     </div>
@@ -678,7 +681,7 @@
       <div class="output-row">
         <div class="input-group">
           <label for="fileOutputName">ชื่อไฟล์ Export ใหม่ (.xlsx)</label>
-          <input type="text" class="apple-input" id="fileOutputName" value="จำนวนการคีย์ข้อมูล สรุป-รายชื่อ.xlsx"/>
+          <input type="text" class="apple-input" id="fileOutputName" value="จำนวนการคีย์ข้อมูล_02-09.12.69_สรุป-รายชื่อ_อัปเดต.xlsx"/>
         </div>
         <div class="btn-group">
           <button class="btn-apple btn-secondary" id="btnPreview" onclick="processExcel(false)">
@@ -863,10 +866,10 @@
         thead.innerHTML = `
           <tr>
             <th>แถวที่</th>
-            <th>ชื่อเจ้าหน้าที่ (Col H)</th>
-            <th>จังหวัด (Col I)</th>
-            <th>อำเภอ (Col J)</th>
-            <th>ตำบล (Col K)</th>
+            <th>ชื่อเจ้าหน้าที่ (fullNameOfficer)</th>
+            <th>จังหวัด (Province)</th>
+            <th>อำเภอ (District)</th>
+            <th>ตำบล (SubDistrict)</th>
           </tr>`;
       }
 
@@ -915,7 +918,8 @@
       const raw = extractCellText(val);
       if (!raw) return "";
       let text = raw.normalize("NFC");
-      text = text.replace(/[​⁠﻿]/g, "");
+      // ลบอักขระช่องว่างพิเศษ เช่น non-breaking space ( ) และ zero-width characters
+      text = text.replace(/[ ​⁠﻿]/g, " ");
       return text.trim().split(/\s+/).filter(Boolean).join(" ");
     }
 
@@ -957,18 +961,34 @@
       const btnPv = document.getElementById("btnPreview");
       btnDl.disabled = true;
       btnPv.disabled = true;
-      logMsg("กำลังอ่านข้อมูลและคำนวณโครงสร้าง...", "working");
+      logMsg("กำลังอ่านข้อมูล CCI และคำนวณโครงสร้าง...", "working");
+
+      // หน่วง 20ms เพื่อให้ UI อัปเดตสถานะ working ทันก่อนประมวลผลไฟล์ใหญ่
+      await new Promise(r => setTimeout(r, 20));
 
       try {
-        // อ่านข้อมูลดิบจากชีต cci (คอลัมน์ H, I, J, K)
+        // ใช้ SheetJS อ่านไฟล์ดิบ CCI (ป้องกัน error จาก Excel Table / numFmtId="0" / ไฟล์ขนาดใหญ่)
         const cciBuffer = await fileCciInput.arrayBuffer();
-        const wbCci = new ExcelJS.Workbook();
-        await wbCci.xlsx.load(cciBuffer);
+        const wbCci = XLSX.read(new Uint8Array(cciBuffer), { type: "array" });
 
-        const wsCci = wbCci.getWorksheet("cci");
+        const targetSheetName = wbCci.SheetNames.find(name => name.trim().toLowerCase() === "cci") || wbCci.SheetNames[0];
+        const wsCci = wbCci.Sheets[targetSheetName];
         if (!wsCci) {
-          throw new Error("ไม่พบชีตชื่อ 'cci' ในไฟล์ข้อมูลดิบ");
+          throw new Error("ไม่พบข้อมูลชีตในไฟล์ CCI");
         }
+
+        // แปลงชีตเป็น 2D Array (เร็วและแม่นยำ)
+        const cciRows = XLSX.utils.sheet_to_json(wsCci, { header: 1, defval: "" });
+        if (cciRows.length < 2) {
+          throw new Error("ไฟล์ CCI ไม่มีข้อมูลแถวรายการ");
+        }
+
+        // ตรวจหาตำแหน่งคอลัมน์จากแถวหัวตาราง (แถว 0) หากไม่พบให้ใช้ค่าเริ่มต้น H(7), I(8), J(9), K(10)
+        const headerRow = cciRows[0].map(h => cleanStr(h).toLowerCase());
+        const idxOfficer = headerRow.indexOf("fullnameofficer") !== -1 ? headerRow.indexOf("fullnameofficer") : 7;
+        const idxProv = headerRow.indexOf("province") !== -1 ? headerRow.indexOf("province") : 8;
+        const idxDist = headerRow.indexOf("district") !== -1 ? headerRow.indexOf("district") : 9;
+        const idxSubdist = headerRow.indexOf("subdistrict") !== -1 ? headerRow.indexOf("subdistrict") : 10;
 
         const provCounts = new Map();
         const distCounts = new Map();
@@ -979,12 +999,14 @@
         const rawPreviewRows = [];
         let cciRowsCount = 0;
 
-        for (let r = 2; r <= wsCci.rowCount; r++) {
-          const row = wsCci.getRow(r);
-          const officerRaw = row.getCell(8).value;  // คอลัมน์ H: fullNameOfficer
-          const provRaw = row.getCell(9).value;     // คอลัมน์ I: จังหวัด
-          const distRaw = row.getCell(10).value;    // คอลัมน์ J: อำเภอ
-          const subdistRaw = row.getCell(11).value; // คอลัมน์ K: ตำบล
+        for (let r = 1; r < cciRows.length; r++) {
+          const row = cciRows[r];
+          if (!row || row.length === 0) continue;
+
+          const officerRaw = row[idxOfficer];
+          const provRaw = row[idxProv];
+          const distRaw = row[idxDist];
+          const subdistRaw = row[idxSubdist];
 
           if (!cleanStr(officerRaw) && !cleanStr(provRaw) && !cleanStr(distRaw) && !cleanStr(subdistRaw)) {
             continue;
@@ -999,7 +1021,7 @@
           if (rawPreviewRows.length < 20) {
             rawPreviewRows.push({
               rowClass: "",
-              cells: [`แถว ${r}`, offClean, pClean, dClean, sClean]
+              cells: [`แถว ${r + 1}`, offClean, pClean, dClean, sClean]
             });
           }
 
@@ -1026,7 +1048,7 @@
           dispMap.set(offClean, (dispMap.get(offClean) || 0) + 1);
         }
 
-        // อัปเดตข้อมูลตั้งแต่แถวที่ 3 เป็นต้นไป (ไม่ยุ่งกับแถว 1-2)
+        // ใช้ ExcelJS อัปเดตไฟล์ต้นแบบตั้งแต่แถวที่ 3 เป็นต้นไป (คงสไตล์และแถว 1-2 เดิม)
         const tplBuffer = await fileTplInput.arrayBuffer();
         const wbTarget = new ExcelJS.Workbook();
         await wbTarget.xlsx.load(tplBuffer);
@@ -1139,7 +1161,6 @@
         let distSubdistRows = [];
         const allProvRows = [];
 
-        // เก็บ index ใน namPreviewRows เพื่ออัปเดตตัวเลขผลรวมให้ตรงกับสูตร Excel
         let provPreviewIdx = null;
         let distPreviewIdx = null;
         let provRunningSum = 0;
@@ -1362,9 +1383,9 @@
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
 
-          logMsg(`ประมวลผลและดาวน์โหลดสำเร็จ: ${outputName}`, "success");
+          logMsg(`ประมวลผลและดาวน์โหลดสำเร็จ (${cciRowsCount.toLocaleString()} รายการ): ${outputName}`, "success");
         } else {
-          logMsg(`ประมวลผลเสร็จสิ้น — ตรวจสอบตัวอย่างข้อมูลด้านล่างได้เลย (พร้อมดาวน์โหลดเมื่อต้องการ)`, "success");
+          logMsg(`ประมวลผลเสร็จสิ้น (${cciRowsCount.toLocaleString()} รายการ) — ตรวจสอบตัวอย่างข้อมูลด้านล่างได้เลย`, "success");
         }
       } catch (err) {
         console.error(err);
