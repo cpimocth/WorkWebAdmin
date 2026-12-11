@@ -828,6 +828,80 @@ thead th.sticky-product-col{background:#eef9ff!important;color:#173d5d!important
 .cpi-verified-heading{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}.cpi-verified-heading h2{font-size:26px;font-weight:800;margin:5px 0 8px;line-height:1.4}.cpi-verified-heading p{font-size:13px;color:#53647a;margin:0}.cpi-kicker{font-size:11px;font-weight:800;letter-spacing:1.7px;color:#1d61aa}.cpi-source-badge{white-space:nowrap;background:#eaf3ff;color:#1d5f9c;border:1px solid #d7e5f6;border-radius:20px;padding:7px 12px;font-size:11px;font-weight:700}.cpi-check-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}.cpi-check-card{border:1px solid #dbe4ef;border-radius:18px;padding:18px;background:linear-gradient(180deg,#f6faff,#fff)}.cpi-check-label{font-size:15px;font-weight:800;display:flex;justify-content:space-between;gap:8px}.cpi-check-label span{font-size:10px;color:#60748c;font-weight:600}.cpi-check-rate{font-size:42px;font-weight:800;line-height:1.25;margin-top:8px;color:#174c89;font-variant-numeric:tabular-nums}.cpi-check-rate small{font-size:20px;margin-left:5px}.cpi-check-rate-source{font-size:10px;color:#60748c;margin-top:3px}.cpi-check-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:17px;padding-top:14px;border-top:1px solid #dae4ef;text-align:center}.cpi-check-counts b{display:block;font-size:25px;font-variant-numeric:tabular-nums}.cpi-check-counts span{font-size:11px;color:#60748c}.cpi-check-counts div:first-child b{color:#186db1}.cpi-check-counts div:nth-child(2) b{color:#9c7300}.cpi-check-counts div:last-child b{color:#d04055}.cpi-check-card p{font-size:10px;color:#60748c;margin:12px 0 0;line-height:1.6}.cpi-source-note{font-size:12px;background:#f1f6fc;border-radius:12px;padding:12px 14px;line-height:1.8;color:#435a78;margin-top:16px}.cpi-sources{font-size:11px;color:#53647a;margin-top:12px}.cpi-sources summary{cursor:pointer;font-weight:700}.cpi-sources p{margin:10px 0}.cpi-sources ul{padding-left:18px;word-break:break-word}.cpi-empty-chart{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;background:#ffffffed;color:#94a3b8;font:12px Sarabun,Tahoma,sans-serif;padding:20px;pointer-events:none}.cpi-count-note{font-size:11px;line-height:1.65;color:#64748b;margin:6px 0 10px}
 @media(max-width:800px){.cpi-check-grid{grid-template-columns:1fr}.cpi-verified-heading{display:block}.cpi-source-badge{display:inline-block;margin-top:12px}.cpi-verified-panel{padding:18px}.cpi-verified-heading h2{font-size:22px}}
 </style>
+<style id="persistent-monitor-style">
+@media(min-width:1280px){
+ body{overflow-x:clip!important}
+ #sidebar-controls{position:sticky!important;top:24px!important;max-height:calc(100vh - 48px)!important;overflow-y:auto!important;overscroll-behavior:contain}
+ body.cpi-float-active #sidebar-controls{top:90px!important;max-height:calc(100vh - 110px)!important}
+}
+@media(max-width:1279px){#sidebar-controls{position:relative!important;top:auto!important;max-height:none!important;overflow-y:visible!important}}
+</style>
+<style id="press-overall-styles">
+.press-overall{background:#fff;border:1px solid #c9e2ef;border-radius:26px;padding:22px;min-width:0}
+.press-overall-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:14px}
+.press-overall-kicker{font-size:11px;letter-spacing:1.5px;font-weight:900;color:#1679bd}
+#press-overall-title{font-size:clamp(20px,2vw,27px);font-weight:900;color:#173d5d;margin:4px 0}
+#press-overall-meta,.press-overall-note{font-size:12px;color:#64748b;font-weight:600}
+.press-overall-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.press-overall-controls label{font-weight:800;color:#35516e;font-size:12px}
+.press-overall-controls select{padding:9px 12px;border:1px solid #9fc8df;border-radius:10px;background:#fff;color:#17324a;font-weight:800}
+.press-overall-controls button{padding:10px 13px;border-radius:10px;background:#1679bd;color:#fff;font-size:12px;font-weight:900}
+.press-overall-scroll{max-height:650px;overflow:auto;border:1px solid #c9d9e7;border-radius:14px;position:relative}
+.press-overall-table{border-collapse:separate;border-spacing:0;min-width:1050px;width:100%;font-size:12px;table-layout:fixed}
+.press-overall-table th,.press-overall-table td{padding:8px 7px;border-bottom:1px solid #dce8f1;border-right:1px solid #dce8f1;vertical-align:middle;white-space:normal;overflow-wrap:anywhere}
+.press-overall-table thead th{position:sticky;z-index:3;text-align:center;font-weight:900}
+.press-overall-table thead tr:first-child th{top:0;height:40px;background:#173d5d!important;color:#fff!important}
+.press-overall-table thead tr:nth-child(2) th{top:40px;height:36px;background:#e3f2fb!important}
+.press-overall-table tbody tr:nth-child(even) td{background:#f8fafc}
+.press-overall-table td:first-child{position:sticky;left:0;z-index:2;background:#f1f5f9!important;text-align:center;font-weight:900;color:#35516e}
+.press-overall-table .press-divider td{background:#fee2e2!important;color:#991b1b;font-weight:900;text-align:center}
+.press-overall-table .press-divider.press-bottom td{background:#d1fae5!important;color:#065f46}
+.press-overall-table .press-summary td{font-size:11px;background:#f0f9ff!important;vertical-align:top;line-height:1.7}
+.press-overall-table .press-num{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+.press-overall-table .press-pos{color:#b91c1c!important}.press-overall-table .press-neg{color:#047857!important}.press-overall-table .press-empty{color:#94a3b8}
+.press-overall-note{margin-top:10px}.press-overall-placeholder{padding:24px;text-align:center;color:#64748b}
+</style><style id="cpi-verified-index-styles">
+.cpi-check-index{margin-top:12px;padding:10px 11px;background:#eaf3ff;border:1px solid #d7e5f6;border-radius:11px}
+.cpi-check-index-heading{font-size:10px;font-weight:800;letter-spacing:.7px;color:#45678b;margin-bottom:4px}
+.cpi-check-index-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px}
+.cpi-check-index-row + .cpi-check-index-row{border-top:1px solid #ccdaec}
+.cpi-check-index-period{font-size:12px;font-weight:700;line-height:1.45;color:#35516e;min-width:0}
+.cpi-check-index-value{font-size:22px;font-weight:900;color:#173d5d;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cpi-check-index-row + .cpi-check-index-row .cpi-check-index-value{color:#45678b}
+@media(max-width:1100px) and (min-width:801px){.cpi-check-index-value{font-size:19px}.cpi-check-index-period{font-size:11px}}
+</style>
+<style id="verified-summary-groups-style">
+.cpi-check-groups{border-top:1px solid #dae4ef;margin-top:14px;padding-top:12px}
+.cpi-check-group-heading{font-size:10px;font-weight:800;color:#45678b;letter-spacing:.3px;margin-bottom:7px}
+.cpi-check-group{background:#eef6ff;border:1px solid #d7e5f6;border-radius:10px;padding:8px 10px;margin-top:7px}
+.cpi-check-group-heading + .cpi-check-group{background:#dcecff}.cpi-check-group-name{font-size:12px;line-height:1.45;font-weight:800;color:#173d5d;margin-bottom:4px}
+.cpi-check-group-rate{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:27px}
+.cpi-check-group-rate + .cpi-check-group-rate{border-top:1px solid #d7e5f6}
+.cpi-check-group-rate span{font-size:11px;color:#53647a;font-weight:700}
+.cpi-check-group-rate b{font-size:18px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cpi-group-positive{color:#215c99}.cpi-group-negative{color:#d04055}.cpi-group-missing{color:#94a3b8}
+</style>
+<style id="summary-cpi-direction-style">
+.cpi-check-direction{font-size:15px;font-weight:900;margin-top:10px;line-height:1.3}
+.cpi-check-direction-up{color:#186db1}.cpi-check-direction-down{color:#d04055}.cpi-check-direction-neutral{color:#64748b}
+.cpi-check-direction+.cpi-check-rate{margin-top:2px}
+.cpi-group-body{display:flex;align-items:stretch;gap:8px}.cpi-group-values{flex:1;min-width:0}
+.cpi-group-arrow{display:flex;align-items:center;justify-content:center;width:38px;flex-shrink:0;border-radius:8px;color:#fff;background:#2563eb;font-size:24px;font-weight:900}
+.cpi-group-arrow-neutral{background:#64748b}
+</style>
+<style id="cpi-note-view-style">
+.cpi-note-panel{background:#fff;border:1px solid #c9e2ef;border-radius:26px;padding:24px;color:#173d5d}
+.cpi-note-head,.cpi-note-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.cpi-note-head{margin-bottom:16px}.cpi-note-kicker{font-size:11px;font-weight:900;letter-spacing:1.5px;color:#1679bd}
+#cpi-note-title{font-size:25px;font-weight:900;margin:4px 0}#cpi-note-context,.cpi-note-foot{font-size:12px;color:#64748b}
+.cpi-note-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.cpi-note-card{padding:13px;border:1px solid #c9d9e7;border-radius:14px;background:#f8fbff}
+.cpi-note-card-head{margin-bottom:9px}.cpi-note-card-head h3{font-size:16px;font-weight:900;color:#173d5d}
+.cpi-note-copy{padding:8px 12px;background:#1679bd;color:#fff;border:0;border-radius:9px;font-size:12px;font-weight:900}
+.cpi-note-card textarea{display:block;width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #cfdeed;border-radius:9px;background:white;color:#132d47;font-family:Sarabun,Tahoma,sans-serif;font-size:15px;line-height:1.75;resize:vertical;white-space:pre-wrap;tab-size:8;overflow:auto}
+.cpi-note-copy:focus-visible,.cpi-note-card textarea:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.cpi-note-foot{margin-top:12px}
+</style>
 </head>
 
 <body class="p-4 md:p-6 pb-20">
@@ -1045,6 +1119,10 @@ thead th.sticky-product-col{background:#eef9ff!important;color:#173d5d!important
                         class="bg-emerald-600 text-white px-4 py-3 rounded-xl font-black hover:bg-emerald-700 transition-all shadow-md active:scale-95 text-center text-sm w-full flex items-center justify-center gap-2">
                         📥 <span id="export-btn-text">โหลดตาราง (Excel)</span>
                     </button>
+                    <button onclick="exportPressContribution()" class="bg-indigo-600 text-white px-4 py-3 rounded-xl font-black hover:bg-indigo-700 transition-all shadow-md text-center text-sm w-full">
+                        📊 Export Press Contribution (8 ชีต)
+                    </button>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">TOP/BOT ตามค่า Contribute จากไฟล์ 6.1.7 · งวด / พื้นที่ที่เลือก · MoM, YoY, AoA</p>
                     <button onclick="captureDashboard()"
                         class="bg-indigo-600 text-white px-4 py-3 rounded-xl font-black hover:bg-indigo-700 transition-all shadow-md active:scale-95 text-center text-sm w-full flex items-center justify-center gap-2">
                         📸 บันทึกเป็นรูปภาพ (PNG)
@@ -1073,6 +1151,39 @@ thead th.sticky-product-col{background:#eef9ff!important;color:#173d5d!important
 
             <div id="dashboard-content" class="space-y-8 hidden fade-in pb-10">
 <section id="cpi-verified-summary" class="cpi-verified-panel"></section>
+<section id="cpi-note-view" class="cpi-note-panel" aria-labelledby="cpi-note-title">
+    <div class="cpi-note-head">
+        <div><div class="cpi-note-kicker">NOTE VIEW · CPI PRESS</div><h2 id="cpi-note-title">ข้อความสำหรับนำเสนอ / Note View</h2>
+        <p id="cpi-note-context">ข้อความอัตโนมัติจากงวดข้อมูลที่เลือก พร้อมคัดลอกไปใช้งาน</p></div>
+        <button type="button" class="cpi-note-copy" onclick="copyCpiNote('all',this)">คัดลอกทั้งหมด</button>
+    </div>
+    <div class="cpi-note-grid">
+        <article class="cpi-note-card"><div class="cpi-note-card-head"><h3>YoY</h3><button type="button" class="cpi-note-copy" onclick="copyCpiNote('yoy',this)">คัดลอก YoY</button></div><textarea id="cpi-note-yoy" rows="11" readonly aria-label="ข้อความ YoY" spellcheck="false"></textarea></article>
+        <article class="cpi-note-card"><div class="cpi-note-card-head"><h3>MoM</h3><button type="button" class="cpi-note-copy" onclick="copyCpiNote('mom',this)">คัดลอก MoM</button></div><textarea id="cpi-note-mom" rows="12" readonly aria-label="ข้อความ MoM" spellcheck="false"></textarea></article>
+        <article class="cpi-note-card"><div class="cpi-note-card-head"><h3>AoA</h3><button type="button" class="cpi-note-copy" onclick="copyCpiNote('aoa',this)">คัดลอก AoA</button></div><textarea id="cpi-note-aoa" rows="11" readonly aria-label="ข้อความ AoA" spellcheck="false"></textarea></article>
+    </div>
+    <p class="cpi-note-foot">หมายเหตุ: — หมายถึงไม่มีข้อมูลจริงจากไฟล์ที่อัปโหลด · นับจำนวนรายการตามค่าอัตราการเปลี่ยนแปลงเช่นเดียวกับกล่องสรุป</p>
+</section>
+<section id="press-overall-section" class="press-overall" aria-labelledby="press-overall-title">
+    <div class="press-overall-head">
+        <div>
+            <div class="press-overall-kicker">PRESS CPI · CONTRIBUTION | CODE7</div>
+            <h2 id="press-overall-title">รวมทุกรายการ · TOP 30 / BOT 30</h2>
+            <p id="press-overall-meta">เรียงตามค่า Contribution จริงจากไฟล์ 6.1.7 · MoM / YoY / AoA</p>
+        </div>
+        <div class="press-overall-controls">
+            <label for="press-overall-count">จำนวนต่อทิศทาง</label>
+            <select id="press-overall-count" onchange="renderPressOverall()" aria-label="จำนวนรายการ TOP และ BOT">
+                <option value="10">10 รายการ</option><option value="20">20 รายการ</option>
+                <option value="30" selected>30 รายการ</option><option value="40">40 รายการ</option>
+                <option value="50">50 รายการ</option><option value="100">100 รายการ</option>
+            </select>
+            <button onclick="exportPressContribution()">📊 Export Excel (8 ชีต)</button>
+        </div>
+    </div>
+    <div id="press-overall-content" class="press-overall-scroll" tabindex="0" aria-label="ตาราง Contribution รวมทุกรายการ"></div>
+    <p class="press-overall-note">CTB แสดง 5 ตำแหน่งเพื่อให้เห็นความแตกต่างของรายการที่มีผลกระทบน้อย · เรียงบวกมากที่สุด / ลบมากที่สุด · ไม่ใช้รายการ CTB ว่างหรือศูนย์</p>
+</section>
                 <div class="premium-topbar">
                     <div class="premium-topbar-inner">
                         <div>
@@ -1352,19 +1463,26 @@ thead th.sticky-product-col{background:#eef9ff!important;color:#173d5d!important
                         </div>
                         <div class="space-y-3 border-t pt-4">
                             <div class="flex justify-between items-end">
-                                <span class="text-[20px] font-black">FOOD</span>
+                                <span class="text-sm font-bold flex-1 pr-2">หมวดอาหารและเครื่องดื่มไม่มีแอลกอฮอล์</span>
                                 <div class="text-right">
-                                    <div class="font-black text-indigo-600" id="inf-f-curr">0.00</div>
+                                    <div class="font-black text-indigo-600"><span class="text-xs font-bold text-slate-600" id="inf-f-curr-p"></span> <span id="inf-f-curr">0.00</span></div>
                                     <div class="text-[20px] opacity-50 font-bold mt-0.5" id="inf-f-prev-box">เดือนก่อน:
                                         0.00</div>
                                 </div>
                             </div>
                             <div class="flex justify-between items-end">
-                                <span class="text-[20px] font-black">NON-FOOD</span>
+                                <span class="text-sm font-bold flex-1 pr-2">หมวดอื่น ๆ ไม่ใช่อาหาร และเครื่องดื่ม</span>
                                 <div class="text-right">
-                                    <div class="font-black text-rose-500" id="inf-nf-curr">0.00</div>
+                                    <div class="font-black text-rose-500"><span class="text-xs font-bold text-slate-600" id="inf-nf-curr-p"></span> <span id="inf-nf-curr">0.00</span></div>
                                     <div class="text-[20px] opacity-50 font-bold mt-0.5" id="inf-nf-prev-box">เดือนก่อน:
                                         0.00</div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-end">
+                                <span class="text-sm font-bold flex-1 pr-2">ไม่รวมอาหาร เครื่องดื่ม และพลังงาน</span>
+                                <div class="text-right shrink-0">
+                                    <div class="font-black text-indigo-600"><span class="text-xs font-bold text-slate-600" id="inf-ex-curr-p"></span> <span id="inf-ex-curr">—</span></div>
+                                    <div class="text-[20px] opacity-50 font-bold mt-0.5" id="inf-ex-prev-box">—</div>
                                 </div>
                             </div>
                         </div>
@@ -2133,6 +2251,7 @@ thead th.sticky-product-col{background:#eef9ff!important;color:#173d5d!important
         window.addEventListener('error', (e) => { console.error(e?.error || e.message || e); const ov = __realGetElementById('loading-overlay'); if (ov) ov.classList.add('hidden'); });
         window.addEventListener('unhandledrejection', (e) => { console.error(e?.reason || e); const ov = __realGetElementById('loading-overlay'); if (ov) ov.classList.add('hidden'); });
         let db = [];
+        const accumulatedIndexReports = new Map(); // Supplementary 6.1.5 data; kept separate from publication items.
         let sortCol = 'TG';
         let sortDir = 'desc';
         let myComboChart = null;
@@ -2468,12 +2587,64 @@ thead th.sticky-product-col{background:#eef9ff!important;color:#173d5d!important
             return '';
         }
 
+        function parseCpiBaseYear(text) {
+            const t=normalizeHeaderName(text);
+            const explicit=t.match(/ปีฐาน\s*(25\d{2})/);
+            const paired=t.match(/(25\d{2})\s*(?:\(20\d{2}\)\s*)?(?:=|เท่ากับ)\s*100\b/);
+            return Number((explicit||paired)?.[1])||null;
+        }
+        // 6.1.5: full index report, recognised by its actual headers rather than filename.
+        function parseAccumulatedIndexReport(fileName, sheetName, sheet) {
+            const grid = XLSX.utils.sheet_to_json(sheet, {header:1, defval:'', raw:true, blankrows:false});
+            const headerIndex = grid.findIndex((row,i) => i < 20 &&
+                row.map(normalizeHeaderName).includes('รหัส') &&
+                row.map(normalizeHeaderName).includes('หมวดใหญ่และหมวดย่อย') &&
+                row.map(normalizeHeaderName).some(h => /^ดัชนีเฉลี่ย\s*25\d{2}$/.test(h)));
+            if (headerIndex < 0) return null;
+            const headers = grid[headerIndex].map(normalizeHeaderName);
+            const meta = grid.slice(0,headerIndex).flat().map(normalizeHeaderName).join(' ');
+            const period = parseThaiPeriodText(meta);
+            if (!period) throw new Error(`ไม่พบงวดเดือน/ปีในรายงาน 6.1.5: ${fileName}`);
+            const datasetType = detectDatasetTypeFromSource(fileName,meta);
+            const region = detectRegionFromSource(fileName,sheetName,meta,datasetType);
+            const averageColumn = year => headers.findIndex(h => h.replace(/\s/g,'') === 'ดัชนีเฉลี่ย' + year);
+            const currentColumn = averageColumn(period.y), previousColumn = averageColumn(period.y-1);
+            const monthlyColumn = p => headers.findIndex(h => {
+                if (!h.replace(/\s/g,'').startsWith('ดัชนีราย')) return false;
+                const hp = parseThaiPeriodText(h);
+                return hp && hp.m === p.m && hp.y === p.y;
+            });
+            const monthlyCurrentColumn = monthlyColumn(period);
+            const monthlyPreviousColumn = monthlyColumn(previousThaiPeriod(period));
+            const monthlyYearColumn = monthlyColumn({m:period.m,y:period.y-1});
+            const rateColumn = headers.findIndex(h => h.replace(/\s/g,'').toLowerCase() === '%aoa');
+            const codeColumn = headers.indexOf('รหัส');
+            const rows = [];
+            for (const row of grid.slice(headerIndex+1)) {
+                const code = String(row[codeColumn] ?? '').trim();
+                if (!/^\d{1,7}$|^\d{16}$/.test(code)) continue;
+                const code7 = code.length <= 7 ? code.padStart(7,'0') : code.slice(0,7);
+                rows.push({datasetType,region,...period,code7,sourceFile:fileName,baseYear:parseCpiBaseYear(meta),
+                    avgCurrent:toNumberOrNull(row[currentColumn]),
+                    avgPrevious:toNumberOrNull(row[previousColumn]),
+                    indexCurrent:toNumberOrNull(row[monthlyCurrentColumn]),
+                    indexPreviousMonth:toNumberOrNull(row[monthlyPreviousColumn]),
+                    indexPreviousYear:toNumberOrNull(row[monthlyYearColumn]),
+                    aoa:toNumberOrNull(row[rateColumn])});
+            }
+            return {rows,datasetType};
+        }
+        function accumulatedReportKey(datasetType, region, period, code7) {
+            return [datasetType,region,period.y,period.m,code7].join('|');
+        }
+
         function parse23AIRows(fileName, wb, sheetName, sheet) {
             const grid = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false, blankrows: false });
             const headerRowIndex = detectHeaderRowIndex(grid);
             if (headerRowIndex < 0) return null;
 
             const headers = (grid[headerRowIndex] || []).map(normalizeHeaderName);
+            const pressRawGrid = XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:true,blankrows:false});
             if (!headers.includes('หมวด/รายการ') || !headers.includes('รหัส')) return null;
 
             const metaText = grid.slice(0, headerRowIndex).flat().map(normalizeHeaderName).filter(Boolean).join(' ');
@@ -2525,8 +2696,20 @@ thead th.sticky-product-col{background:#eef9ff!important;color:#173d5d!important
                 const mom = toNumber(momRaw, 0), yoy = toNumber(yoyRaw, 0), aoa = toNumber(aoaRaw, 0);
                 const qoq = toNumber(qoqRaw, 0), hoh = toNumber(hohRaw, 0);
 
+                const pressRaw = rowObjectFromGrid(headers,pressRawGrid[i] || []);
+                const pressVal = aliases => toNumberOrNull(valueByAliases(pressRaw,aliases));
+                const press = {
+                    name:String(valueByAliases(pressRaw,['หมวด/รายการ','กลุ่ม','รายการ','name','item'])).trim(),
+                    mom:pressVal(['MoM','MOM']),yoy:pressVal(['YoY','YOY']),aoa:pressVal(['AoA','AOA']),
+                    c_mom:pressVal(['ContributeMoM','Contribution MoM %','Coutribute MoM %']),
+                    c_yoy:pressVal(['ContributeYoY','Contribution YoY %','Coutribute YoY %']),
+                    c_aoa:pressVal(['ContributeAoA','Contribution AoA %','Coutribute AoA %']),
+                    idx:toNumberOrNull(pressRaw[currIndexHeader]),i_prev_m:toNumberOrNull(pressRaw[prevIndexHeader]),
+                    weight:toNumberOrNull(pressRaw[currShareHeader])
+                };
                 parsed.push({
-                    schema: '23AI', sourceFile: fileName, sourceSheet: sheetName,
+                    press,
+                    schema: '23AI', sourceFile: fileName, sourceSheet: sheetName, baseYear:parseCpiBaseYear(metaText),
                     datasetType, m: currentPeriod.m, y: currentPeriod.y, p: currentPeriod.p,
                     prev_m: prevPeriod?.m || null, prev_y: prevPeriod?.y || null, prev_p: prevPeriod?.p || '',
                     code, name, englishName: normalizeHeaderName(valueByAliases(r, ['Group And Sub Group'])), region,
@@ -2586,7 +2769,7 @@ thead th.sticky-product-col{background:#eef9ff!important;color:#173d5d!important
         function updateInputStatus() {
             const card = document.getElementById('input-status-card');
             if (!card || !db.length) return;
-            const files = [...new Set(db.map(r => r.sourceFile).filter(Boolean))];
+            const files = [...new Set([...db.map(r => r.sourceFile), ...Array.from(accumulatedIndexReports.values(),r=>r.sourceFile)].filter(Boolean))];
             const regions = [...new Set(db.map(r => r.region).filter(Boolean))];
             const periods = [...new Set(db.map(r => r.p).filter(Boolean))];
             const metrics = METRIC_KEYS.filter(k => db.some(r => r[`has_${k}`] === true));
@@ -2819,6 +3002,13 @@ thead th.sticky-product-col{background:#eef9ff!important;color:#173d5d!important
                                 let fileAdded = 0;
                                 for (const sheetName of wb.SheetNames) {
                                     const sheet = wb.Sheets[sheetName];
+                                    const accumulated = parseAccumulatedIndexReport(file.name, sheetName, sheet);
+                                    if (accumulated) {
+                                        accumulated.rows.forEach(row => accumulatedIndexReports.set(
+                                            accumulatedReportKey(row.datasetType,row.region,row,row.code7),row));
+                                        fileAdded += accumulated.rows.length;
+                                        continue; // Never import 6.1.5 again through the legacy reader.
+                                    }
                                     const parsed23 = parse23AIRows(file.name, wb, sheetName, sheet);
 
                                     if (parsed23) {
@@ -2885,10 +3075,15 @@ thead th.sticky-product-col{background:#eef9ff!important;color:#173d5d!important
                 }
 
                 if (pendingRows.length) db.push(...pendingRows);
+                if (!db.length && accumulatedIndexReports.size) {
+                    log('รับข้อมูลดัชนีเฉลี่ยสะสมจาก 6.1.5 แล้ว กรุณาอัปโหลด 6.1.7 เพิ่มเพื่อแสดง Dashboard');
+                    alert('รับข้อมูล AoA จาก 6.1.5 แล้ว กรุณาอัปโหลดรายงาน 6.1.7 เพิ่มเพื่อแสดง Dashboard');
+                    return;
+                }
                 if (!db.length) throw new Error('อ่านไฟล์สำเร็จ แต่ไม่พบข้อมูลที่ใช้งานได้');
 
                 document.getElementById('welcome-screen').classList.add('hidden');
-                document.getElementById('sidebar-controls').classList.add('hidden');
+                document.getElementById('sidebar-controls').classList.remove('hidden');
                 document.getElementById('dashboard-content').classList.remove('hidden');
                 updateDatasetTypeDropdown(currentDatasetType);
                 updatePeriodDropdown();
@@ -5275,6 +5470,8 @@ function getRegionAccentClasses(idx) {
             }
 
             renderTopCpiSummary(currP, displayReg);
+            renderCpiNoteView(currP, displayReg);
+            renderPressOverall(currP, displayReg);
             updatePremiumTopbar(currP, displayReg);
             generateCombinedSummary(currP, displayReg, primaryFocus);
             renderCharts(displayReg, primaryFocus, lvls);
@@ -5289,59 +5486,11 @@ function getRegionAccentClasses(idx) {
                 document.getElementById('infographic-area').classList.remove('hidden');
                 document.getElementById('export-btn-text').innerText = `โหลดตาราง - ภาค ${getRegionLabelTH(displayReg, currentDatasetType)}`;
 
-                const prevYear = scopedDb().find(i => i.m === currMain.m && i.y === (currMain.y - 1) && i.region === displayReg && isHeadlineCode(i.code));
-
                 document.getElementById('hero-main-title').innerText = `ดัชนีราคาผู้บริโภค CPI (${primaryFocus.toUpperCase()}) [${getRegionLabelTH(displayReg, currentDatasetType)}]`;
                 document.getElementById('top-contribution-title').innerText = `Top ${getDisplayLimit('impact')} Contribution Impact (${displayReg})`;
                 document.getElementById('direction-summary-title').innerText = `สรุปทิศทางราคาสินค้า ${getDisplayLimit('direction')} รายการ`;
 
-                document.getElementById('hero-curr-p').innerText = `${monthFull[currMain.m]} ${currMain.y}`;
-                document.getElementById('hero-curr-idx').innerText = currMain.idx.toFixed(2);
-                if (currMain.i_prev_m) {
-                    document.getElementById('hero-prev-p').innerText = currMain.prev_p ? `${monthFull[currMain.prev_m]} ${currMain.prev_y}` : 'เดือนก่อน';
-                    document.getElementById('hero-prev-idx').innerText = currMain.i_prev_m.toFixed(2);
-                } else if (prevYear) {
-                    document.getElementById('hero-prev-p').innerText = `${monthFull[prevYear.m]} ${prevYear.y}`;
-                    document.getElementById('hero-prev-idx').innerText = prevYear.idx.toFixed(2);
-                } else {
-                    document.getElementById('hero-prev-p').innerText = 'ไม่มีข้อมูลดัชนีเปรียบเทียบ';
-                    document.getElementById('hero-prev-idx').innerText = '—';
-                }
-                const v = currMain[primaryFocus];
-                document.getElementById('hero-main-val').innerText = Math.abs(v).toFixed(2);
-                document.getElementById('hero-status-label').innerText = v >= 0 ? "สูงขึ้นร้อยละ" : "ลดลงร้อยละ";
-
-                const allP = Array.from(pSelect.options).map(o => o.value);
-                const currIdx = pSelect.selectedIndex;
-                const prevP = currIdx > 0 ? allP[currIdx - 1] : null;
-
-                const getV = (p, prefixStr) => {
-                    if (!p) return null;
-                    const r = scopedDb().find(i => i.p === p && i.region === displayReg && codeMatchesPrefix(i.code, prefixStr));
-                    return r ? r[primaryFocus] : null;
-                };
-
-                const currV = getV(currP, "00") ?? 0;
-                const prevV = getV(prevP, "00");
-
-                document.getElementById('inf-curr-p').innerText = currP;
-                document.getElementById('inf-prev-p').innerText = prevP || 'ยังไม่ได้อัปโหลดงวดก่อน';
-
-                const currVEl = document.getElementById('inf-curr-v');
-                currVEl.innerText = currV.toFixed(2);
-                currVEl.className = `text-2xl font-black ${currV >= 0 ? 'text-emerald-600' : 'text-rose-500'}`;
-
-                document.getElementById('inf-prev-v').innerText = prevV === null ? '—' : prevV.toFixed(2);
-
-                document.getElementById('inf-trend-title').innerText = '%' + primaryFocus.toUpperCase();
-                document.getElementById('inf-trend-icon').innerText = currV >= 0 ? '▲' : '▼';
-                document.getElementById('inf-trend-icon').className = `w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-xl ${currV >= 0 ? 'bg-emerald-600' : 'bg-rose-500'}`;
-
-                document.getElementById('inf-f-curr').innerText = getV(currP, "10").toFixed(2);
-                document.getElementById('inf-nf-curr').innerText = getV(currP, "80").toFixed(2);
-                const prevFood = getV(prevP, "10"), prevNonFood = getV(prevP, "80");
-                document.getElementById('inf-f-prev-box').innerText = prevP ? `${prevP}: ${prevFood === null ? '—' : prevFood.toFixed(2)}` : 'ยังไม่ได้อัปโหลดงวดก่อน';
-                document.getElementById('inf-nf-prev-box').innerText = prevP ? `${prevP}: ${prevNonFood === null ? '—' : prevNonFood.toFixed(2)}` : 'ยังไม่ได้อัปโหลดงวดก่อน';
+                renderHeroComparison(currMain, displayReg, primaryFocus);
             } else {
                 document.getElementById('hero-section').classList.add('hidden');
                 document.getElementById('infographic-area').classList.add('hidden');
@@ -5850,6 +5999,76 @@ function getRegionAccentClasses(idx) {
             XLSX.utils.book_append_sheet(wb, ws, "CPI_Report");
             XLSX.writeFile(wb, `CPI_Report_${targetRegion}_${currP}.xlsx`);
 
+        }
+
+        // Hero and left infographic: compare actual calendar periods, never adjacent uploaded files.
+        function renderHeroComparison(currMain, region, metric) {
+            const rows = scopedDb(currentDatasetType).filter(r => r.region === region);
+            const prev = previousThaiPeriod(currMain);
+            const lastYear = { m: currMain.m, y: currMain.y - 1 };
+            const getRow = (p, match) => rows.find(r => r.m === p.m && r.y === p.y && match(r.code));
+            const set = (id, value) => { document.getElementById(id).innerText = value; };
+            const fmt = v => Number.isFinite(v) ? v.toFixed(2) : '—';
+            const value = (r, key) => r && r['has_' + key] !== false && Number.isFinite(r[key]) ? r[key] : null;
+            const validIndex = v => Number.isFinite(v) && v > 0 ? v : null;
+            const monthLabel = p => `${monthFull[p.m]} ${p.y}`;
+            const shortLabel = p => `${monthShort[p.m]} ${String(p.y).slice(-2)}`;
+            const accumulatedLabel = (p, full = false) => p.m === 1
+                ? (full ? `เฉลี่ย 1 เดือน (ม.ค.) ${p.y}` : `ม.ค. ${String(p.y).slice(-2)}`)
+                : (full ? `เฉลี่ย ${p.m} เดือน (ม.ค.–${monthShort[p.m]}) ${p.y}` : `ม.ค.–${monthShort[p.m]} ${String(p.y).slice(-2)}`);
+            // The report includes a prior-month index, but not prior-month rates.
+            const indexAt = p => {
+                const direct = validIndex(getRow(p, isHeadlineCode)?.idx);
+                if (direct !== null) return direct;
+                const next = p.m === 12 ? {m:1,y:p.y+1} : {m:p.m+1,y:p.y};
+                const following = getRow(next, isHeadlineCode);
+                if (!following) return null;
+                if (following.prev_m != null && (following.prev_m !== p.m || following.prev_y !== p.y)) return null;
+                return validIndex(following.i_prev_m);
+            };
+            const compare = metric === 'mom' ? prev : lastYear;
+            const isAoa = metric === 'aoa';
+            const getAccumulated = (p,code7) => accumulatedIndexReports.get(accumulatedReportKey(currentDatasetType,region,p,code7));
+            const report = getAccumulated(currMain,'0000000');
+            // Prefer the reported 6.1.5 accumulated index levels. If unavailable, use only a complete monthly index series.
+            const averageIndex = p => {
+                const indexes = Array.from({length:p.m},(_,i)=>indexAt({m:i+1,y:p.y}));
+                return indexes.every(n=>n!==null) ? indexes.reduce((sum,n)=>sum+n,0)/indexes.length : null;
+            };
+            set('hero-curr-p', isAoa ? accumulatedLabel(currMain,true) : monthLabel(currMain));
+            set('hero-prev-p', isAoa ? accumulatedLabel(compare,true) : monthLabel(compare));
+            set('hero-curr-idx',fmt(isAoa ? validIndex(report?.avgCurrent) ?? averageIndex(currMain) : validIndex(currMain.idx)));
+            set('hero-prev-idx',fmt(isAoa ? validIndex(report?.avgPrevious) ?? averageIndex(compare) : indexAt(compare)));
+            const rate = isAoa ? report?.aoa ?? value(currMain,metric) : value(currMain,metric);
+            set('hero-main-val',fmt(rate === null ? null : Math.abs(rate)));
+            const direction = rate === null ? null : Math.sign(Number(rate.toFixed(2)));
+            set('hero-status-label',direction === null ? 'ไม่มีข้อมูล' : direction === 0 ? 'ไม่เปลี่ยนแปลงร้อยละ' : direction > 0 ? 'สูงขึ้นร้อยละ' : 'ลดลงร้อยละ');
+
+            // The bottom panel compares the selected rate against the immediately previous month.
+            // January AoA has no preceding accumulated period within the same year.
+            const previousRatePeriod = isAoa && currMain.m === 1 ? null : prev;
+            const rateLabel = p => p ? (isAoa ? accumulatedLabel(p) : shortLabel(p)) : '—';
+            const priorRate = (match,code7) => previousRatePeriod ? (isAoa
+                ? getAccumulated(previousRatePeriod,code7)?.aoa ?? value(getRow(previousRatePeriod,match),metric)
+                : value(getRow(previousRatePeriod,match),metric)) : null;
+            set('inf-curr-p',rateLabel(currMain));
+            set('inf-prev-p',rateLabel(previousRatePeriod));
+            set('inf-curr-v',fmt(rate));
+            set('inf-prev-v',fmt(priorRate(isHeadlineCode,'0000000')));
+            document.getElementById('inf-curr-v').className = `text-2xl font-black ${direction === null || direction === 0 ? 'text-slate-500' : direction > 0 ? 'text-emerald-600' : 'text-rose-500'}`;
+            set('inf-trend-title','%' + ({mom:'MoM',yoy:'YoY',aoa:'AoA'}[metric] || metric.toUpperCase()));
+            set('inf-trend-icon',direction === null ? '—' : direction === 0 ? '●' : direction > 0 ? '▲' : '▼');
+            document.getElementById('inf-trend-icon').className = `w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-xl ${direction === null || direction === 0 ? 'bg-slate-500' : direction > 0 ? 'bg-emerald-600' : 'bg-rose-500'}`;
+            const group = code => c => [code,code.padEnd(7,'0'),code.padEnd(16,'0')].includes(String(c));
+            for (const [id,code] of [['f','10'],['nf','80'],['ex','81']]) {
+                const match = group(code);
+                const code7 = code.padEnd(7,'0');
+                const current = isAoa ? getAccumulated(currMain,code7)?.aoa ?? value(getRow(currMain,match),metric) : value(getRow(currMain,match),metric);
+                set(`inf-${id}-curr-p`,rateLabel(currMain));
+                set(`inf-${id}-curr`,fmt(current));
+                document.getElementById(`inf-${id}-curr`).className = current === null ? 'text-slate-500' : current < 0 ? 'text-rose-500' : 'text-indigo-600';
+                set(`inf-${id}-prev-box`,`${rateLabel(previousRatePeriod)}: ${fmt(priorRate(match,code7))}`);
+            }
         }
 
         // Publication direction: use the displayed percentage, not contribution.
@@ -6848,6 +7067,147 @@ body.single-chart-lock-scroll{overflow:hidden!important}
 <script>
 function cpiFmt(value, digits = 2) { return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : '—'; }
 function cpiEsc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// Index comparisons for the verified MoM / YoY / AoA summary only.
+function cpiSummaryIndexPair(periodRow,region,metric) {
+    const data=scopedDb(currentDatasetType).filter(r=>r.region===region&&isHeadlineCode(r.code));
+    const valid=v=>Number.isFinite(v)&&v>0?v:null;
+    const get=p=>data.find(r=>r.m===p.m&&r.y===p.y);
+    const reportAt=p=>accumulatedIndexReports.get(accumulatedReportKey(currentDatasetType,region,p,'0000000'));
+    const pi=previousThaiPeriod(periodRow),py={m:periodRow.m,y:periodRow.y-1};
+    const report=reportAt(periodRow);
+    const indexAt=p=>{
+        const direct=valid(get(p)?.idx)??valid(reportAt(p)?.indexCurrent);
+        if(direct!==null)return direct;
+        const next=p.m===12?{m:1,y:p.y+1}:{m:p.m+1,y:p.y};
+        const following=get(next);
+        if(following&&((following.prev_m==null&&following.prev_y==null)||(following.prev_m===p.m&&following.prev_y===p.y))){
+            const v=valid(following.i_prev_m);if(v!==null)return v;
+        }
+        return valid(reportAt(next)?.indexPreviousMonth)??valid(reportAt({m:p.m,y:p.y+1})?.indexPreviousYear);
+    };
+    const average=p=>{
+        const a=Array.from({length:p.m},(_,i)=>indexAt({m:i+1,y:p.y}));
+        return a.every(v=>v!==null)?a.reduce((sum,v)=>sum+v,0)/a.length:null;
+    };
+    const monthLabel=p=>monthFull[p.m]+' '+String(p.y).slice(-2);
+    const avgLabel=p=>p.m===1?'เฉลี่ย 1 เดือน (ม.ค.) '+String(p.y).slice(-2):'เฉลี่ย '+p.m+' เดือน (ม.ค.–'+monthShort[p.m]+') '+String(p.y).slice(-2);
+    if(metric==='aoa')return {labels:[avgLabel(periodRow),avgLabel(py)],values:[valid(report?.avgCurrent)??average(periodRow),valid(report?.avgPrevious)??average(py)]};
+    const compare=metric==='mom'?pi:py;
+    return {labels:[monthLabel(periodRow),monthLabel(compare)],values:[indexAt(periodRow),
+        metric==='mom'?(indexAt(pi)??valid(report?.indexPreviousMonth)):(indexAt(py)??valid(report?.indexPreviousYear))]};
+}
+// Food / non-food rates in the three verified summary cards; compare the immediate previous calendar month.
+function cpiSummaryGroupRates(periodRow,region,metric) {
+    const prior=metric==='aoa'&&periodRow.m===1?null:previousThaiPeriod(periodRow);
+    const data=scopedDb(currentDatasetType).filter(r=>r.region===region);
+    const label=p=>{
+        if(!p)return '—';
+        const y=String(p.y).slice(-2),m=monthShort[p.m];
+        return metric==='aoa'&&p.m>1?'ม.ค.–'+m+' '+y:m+' '+y;
+    };
+    const get=(p,code)=>{
+        if(!p)return null;
+        if(metric==='aoa'){
+            const report=accumulatedIndexReports.get(accumulatedReportKey(currentDatasetType,region,p,code.padEnd(7,'0')));
+            if(Number.isFinite(report?.aoa))return report.aoa;
+        }
+        const codes=[code,code.padEnd(7,'0'),code.padEnd(16,'0')];
+        const row=data.find(r=>r.m===p.m&&r.y===p.y&&(code==='00'?isHeadlineCode(r.code):codes.includes(String(r.code))));
+        return row&&row['has_'+metric]!==false&&Number.isFinite(row[metric])?row[metric]:null;
+    };
+    return [['00','รวมทุกรายการ (Headline CPI)'],['10','หมวดอาหารและเครื่องดื่มไม่มีแอลกอฮอล์'],['80','หมวดอื่น ๆ ไม่ใช่อาหารและเครื่องดื่ม']].map(([code,name])=>({name,labels:[label(periodRow),label(prior)],values:[get(periodRow,code),get(prior,code)]}));
+}
+function cpiSummaryDirection(rate) {
+    if(!Number.isFinite(rate))return {word:'ไม่มีข้อมูล',arrow:'—',cls:'neutral'};
+    const v=Number(rate.toFixed(2));
+    return v>0?{word:'สูงขึ้นร้อยละ',arrow:'▲',cls:'up'}:v<0?{word:'ลดลงร้อยละ',arrow:'▼',cls:'down'}:{word:'ไม่เปลี่ยนแปลง',arrow:'●',cls:'neutral'};
+}
+// Note View follows the supplied CPI presentation patterns, with actual data from the selected scope.
+function cpiNoteCount(period,region,metric){
+    const p=typeof period==='string'?period:period?.p;
+    if(!p)return {up:null,stable:null,down:null};
+    const items=publicationItems(p,region,metric);
+    if(!items.length)return {up:null,stable:null,down:null};
+    const result={up:0,stable:0,down:0};
+    for(const r of items){const v=publicationDirection(r,metric);result[v>0?'up':v<0?'down':'stable']++;}
+    return result;
+}
+function cpiNoteChange(rate){
+    if(!Number.isFinite(rate))return '—';
+    const value=Number(rate.toFixed(2));
+    return value===0?'ไม่เปลี่ยนแปลง':(value>0?'สูงขึ้นร้อยละ ':'ลดลงร้อยละ ')+cpiFmt(Math.abs(rate));
+}
+// Match the supplied note templates literally, keeping each metric's spacing.
+function cpiNoteGroupColumns(g,i,metric) {
+    const v=g.values[0],direction=cpiSummaryDirection(v).word;
+    const value=Number.isFinite(v)?cpiFmt(Math.abs(v)):'—';
+    const name=i===1?'หมวดอื่น ๆ ที่ไม่ใช่อาหารและเครื่องดื่ม':g.name;
+    if(metric==='mom')return name+(i===0?'     ':'        ')+direction+'  '+value+(i===0?'     ':'       ');
+    return name+' \t'+direction+'   '+value;
+}
+function buildCpiNote(periodRow,region,metric) {
+    const report=accumulatedIndexReports.get(accumulatedReportKey(currentDatasetType,region,periodRow,'0000000'));
+    const baseYear=periodRow.baseYear??report?.baseYear;
+    const base='(ปีฐาน '+(baseYear??'—')+' เท่ากับ 100)';
+    const pair=cpiSummaryIndexPair(periodRow,region,metric),groups=cpiSummaryGroupRates(periodRow,region,metric);
+    const rate=groups[0]?.values[0]??null,trend=cpiSummaryDirection(rate).word;
+    const rateText=Number.isFinite(rate)?cpiFmt(Math.abs(rate)):'—';
+    const prev=previousThaiPeriod(periodRow),lastYear={m:periodRow.m,y:periodRow.y-1};
+    const label=p=>monthFull[p.m]+' '+p.y;
+    const compact=p=>monthShort[p.m]+' '+String(p.y).slice(-2);
+    const span=p=>p.m===1?'ม.ค.':'ม.ค.–'+monthShort[p.m];
+    const type=({G:'ทั่วไป',L:'ชุดรายได้น้อย',U:'ชุดนอกเขตเทศบาล'})[currentDatasetType]||'';
+    const headline='ดัชนีราคาผู้บริโภค'+type+' (CPI)';
+    const cur=cpiNoteCount(periodRow,region,metric),past=cpiNoteCount(prev,region,metric);
+    const count=v=>v===null?'—':String(v);
+    let lines=[];
+    if(metric==='aoa'){
+        lines.push(headline+' เฉลี่ย '+periodRow.m+' เดือน ('+span(periodRow)+') ปี '+periodRow.y+' เท่ากับ '+cpiFmt(pair.values[0])+' '+base+' ',
+        'เทียบกับช่วงเดียวกันปีก่อน ('+span(lastYear)+' '+lastYear.y+') เท่ากับ '+cpiFmt(pair.values[1])+'  '+trend+'  '+rateText+' (AoA) ');
+    }else if(metric==='mom'){
+        lines.push(headline+' เดือน'+label(periodRow)+' เท่ากับ '+cpiFmt(pair.values[0])+' '+base+' ',
+        'เทียบกับเดือน'+label(prev)+' เท่ากับ '+cpiFmt(pair.values[1])+'  '+trend+'  '+rateText+' (MoM) ');
+    }else{
+        lines.push(headline+' เดือน'+label(periodRow)+' เท่ากับ '+cpiFmt(pair.values[0])+' '+base+' ',
+        'เทียบกับเดือนเดียวกันปีก่อน ('+label(lastYear)+') เท่ากับ '+cpiFmt(pair.values[1])+' อัตราเงินเฟ้อ'+trend+'  (YoY)');
+    }
+    lines.push('',...groups.slice(1).map((g,i)=>cpiNoteGroupColumns(g,i,metric)));
+    lines.push('');
+    lines.push(metric==='aoa'
+        ?'ราคาสินค้าเมื่อเปรียบเทียบกับช่วงเดียวกันปีก่อน ('+span(lastYear)+' '+String(lastYear.y).slice(-2)+') (AoA)  มีการเปลี่ยนแปลง ดังนี้'
+        :metric==='mom'?'ราคาสินค้าเมื่อเปรียบเทียบกับเดือน'+label(prev)+'  (MoM)  มีการเปลี่ยนแปลง ดังนี้'
+        :'ราคาสินค้าเมื่อเปรียบเทียบกับเดือน'+label(lastYear)+' (YoY)  มีการเปลี่ยนแปลง ดังนี้');
+    for(const [key,text] of [['up','ราคาสินค้าสูงขึ้น'],['stable','ราคาสินค้าไม่เปลี่ยนแปลง'],['down','ราคาสินค้าลดลง']]){
+        const current=count(cur[key]),previous=count(past[key]);
+        const prefix=metric==='mom'?{up:'\t \t จำนวน       ',stable:'  \t จำนวน       ',down:'\t              \t จำนวน       '}[key]
+            :{up:'\t  \tจำนวน       ',stable:'    \tจำนวน       ',down:'\t\tจำนวน       '}[key];
+        const currentSpace=metric==='mom'?(key==='up'?'  ':'   '):' '.repeat(Math.max(2,6-current.length-(current.length===3?1:0)));
+        const suffix=metric==='aoa'?'':metric==='mom'
+            ?(key==='up'?'    (เดือน '+compact(prev)+'  จำนวน '+previous+' รายการ)':'   (เดือน '+compact(prev)+' จำนวน  '+previous+'  รายการ)')
+            :'   (เดือน '+compact(prev)+'  จำนวน '+previous+(previous.length<3?'  ':' ')+'รายการ)';
+        lines.push(text+prefix+current+currentSpace+'รายการ'+suffix);
+    }
+    return lines.join('\n');
+}
+function renderCpiNoteView(period,region){
+    const row=scopedDb(currentDatasetType).find(r=>r.p===period&&r.region===region&&isHeadlineCode(r.code));
+    document.getElementById('cpi-note-context').innerText=row?monthFull[row.m]+' '+row.y+' · '+getRegionLabelTH(region,currentDatasetType)+' · ข้อความพร้อมคัดลอก':'ไม่มีข้อมูลดัชนีรวมในงวด / พื้นที่ที่เลือก';
+    for(const m of ['yoy','mom','aoa'])document.getElementById('cpi-note-'+m).value=row?buildCpiNote(row,region,m):'—';
+}
+async function copyCpiNote(metric,button){
+    const metrics=metric==='all'?['yoy','mom','aoa']:[metric];
+    const value=metrics.map(m=>document.getElementById('cpi-note-'+m).value).join('\n\n');
+    const original=button.innerText;
+    let ok=false;
+    try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);ok=true;}}catch(err){}
+    if(!ok){
+        const input=document.createElement('textarea');input.value=value;input.style.position='fixed';input.style.left='-9999px';
+        document.body.appendChild(input);input.select();
+        try{ok=document.execCommand('copy');}catch(err){}finally{input.remove();}
+    }
+    button.innerText=ok?'คัดลอกแล้ว':'คัดลอกไม่ได้ — เลือกข้อความแล้ว Ctrl+C';
+    setTimeout(()=>button.innerText=original,1800);
+}
 function renderTopCpiSummary(period,region) {
 const rows=scopedDb(currentDatasetType).filter(r=>r.p===period && r.region===region);
 const headline=rows.find(r=>isHeadlineCode(r.code));
@@ -6856,14 +7216,186 @@ if(!periodRow){document.getElementById('cpi-verified-summary').innerHTML='';retu
     const cards=['mom','yoy','aoa'].map(metric=>{
         const items=publicationItems(period,region,metric); const counts={known:items.length,up:0,stable:0,down:0,missing:0}; items.forEach(r=>counts[publicationDirection(r,metric)>0?"up":publicationDirection(r,metric)<0?"down":"stable"]++);
         const rate=headline && publicationDirection(headline,metric)!==null ? Number(headline[metric]) : null;
+        const trend=cpiSummaryDirection(rate);
+        const pair=cpiSummaryIndexPair(periodRow,region,metric);
+        const indexBlock=`<div class="cpi-check-index"><div class="cpi-check-index-heading">ดัชนี (INDEX)</div>${pair.labels.map((label,i)=>`<div class="cpi-check-index-row"><span class="cpi-check-index-period">${cpiEsc(label)}</span><b class="cpi-check-index-value">${cpiFmt(pair.values[i])}</b></div>`).join('')}</div>`;
+        const groupBlock=`<div class="cpi-check-groups"><div class="cpi-check-group-heading">อัตราการเปลี่ยนแปลงรายหมวด (%)</div>${cpiSummaryGroupRates(periodRow,region,metric).map((g,gi)=>`<div class="cpi-check-group"><div class="cpi-check-group-name">${cpiEsc(g.name)}</div><div class="cpi-group-body">${gi===0?`<span class="cpi-group-arrow cpi-group-arrow-${trend.cls}" aria-label="${trend.word}">${trend.arrow}</span>`:''}<div class="cpi-group-values">${g.labels.map((label,i)=>`<div class="cpi-check-group-rate"><span>${cpiEsc(label)}</span><b class="${g.values[i]===null?'cpi-group-missing':g.values[i]<0?'cpi-group-negative':'cpi-group-positive'}">${cpiFmt(g.values[i])}${g.values[i]===null?'':'%'}</b></div>`).join('')}</div></div></div>`).join('')}</div>`;
         const available=counts.known>0;
         const note=available ? `นับจาก ${counts.known} รายการที่มีค่า ${metric.toUpperCase()}` : `ยังไม่มีค่า ${metric.toUpperCase()} รายสินค้าในไฟล์ที่อัปโหลด`;
-        return `<div class="cpi-check-card"><div class="cpi-check-label">${metric.toUpperCase()} ${metric==='aoa'?`<span>ม.ค.–${monthFull[periodRow.m]} ${periodRow.y}</span>`:''}</div><div class="cpi-check-rate">${cpiFmt(rate)}<small>%</small></div><div class="cpi-check-rate-source">อัตราเงินเฟ้อรวมจากไฟล์ที่อัปโหลด</div><div class="cpi-check-counts"><div><b>${available?counts.up:'—'}</b><span>เพิ่มขึ้น</span></div><div><b>${available?counts.stable:'—'}</b><span>คงเดิม</span></div><div><b>${available?counts.down:'—'}</b><span>ลดลง</span></div></div><p>${cpiEsc(note)}${available&&counts.missing?` • ยังไม่มีค่า ${counts.missing} รายการ`:''}</p></div>`;
+        return `<div class="cpi-check-card"><div class="cpi-check-label">${metric.toUpperCase()} ${metric==='aoa'?`<span>ม.ค.–${monthFull[periodRow.m]} ${String(periodRow.y).slice(-2)}</span>`:''}</div><div class="cpi-check-direction cpi-check-direction-${trend.cls}">${trend.word}</div><div class="cpi-check-rate">${cpiFmt(rate===null?null:Math.abs(rate))}${rate===null?'':'<small>%</small>'}</div><div class="cpi-check-rate-source">อัตราเงินเฟ้อรวมจากไฟล์ที่อัปโหลด</div>${indexBlock}<div class="cpi-check-counts"><div><b>${available?counts.up:'—'}</b><span>เพิ่มขึ้น</span></div><div><b>${available?counts.stable:'—'}</b><span>คงเดิม</span></div><div><b>${available?counts.down:'—'}</b><span>ลดลง</span></div></div><p>${cpiEsc(note)}${available&&counts.missing?` • ยังไม่มีค่า ${counts.missing} รายการ`:''}</p>${groupBlock}</div>`;
     }).join('');
-    const files=[...new Set(scopedDb(currentDatasetType).filter(row=>row.p===period && row.region===region).map(row=>row.sourceFile).filter(Boolean))];
+    const files=[...new Set([...scopedDb(currentDatasetType).filter(row=>row.p===period && row.region===region).map(row=>row.sourceFile),...Array.from(accumulatedIndexReports.values()).filter(row=>row.datasetType===currentDatasetType&&row.region===region&&(row.p===period||row.y===periodRow.y-1)).map(row=>row.sourceFile)].filter(Boolean))];
     const full=true;
-    document.getElementById('cpi-verified-summary').innerHTML=`<div class="cpi-verified-heading"><div><div class="cpi-kicker">CPI • ข้อมูลที่อัปโหลด</div><h2>${cpiEsc(monthFull[periodRow.m])} ${periodRow.y} · ${cpiEsc(getRegionLabelTH(region,currentDatasetType))}</h2><p>แสดงค่าจากไฟล์ที่อัปโหลด และนับรายการตามอัตราการเปลี่ยนแปลง</p></div><span class="cpi-source-badge">ชุด ${currentDatasetType} · ${full?'ทุกหมวดสินค้า':'ตามตัวกรอง'}</span></div><div class="cpi-check-grid">${cards}</div><details class="cpi-sources"><summary>ไฟล์ที่ใช้และหลักการนับ</summary><p>นับขึ้น / คงเดิม / ลงจากค่า MoM, YoY หรือ AoA รายสินค้า ใช้ Contribution เรียงลำดับผลกระทบ ค่าว่างแสดง — และไม่นับเป็นคงเดิม</p><ul>${files.map(file=>`<li>${cpiEsc(file)}</li>`).join('')}</ul></details>`;
+    document.getElementById('cpi-verified-summary').innerHTML=`<div class="cpi-verified-heading"><div><div class="cpi-kicker">CPI • ข้อมูลที่อัปโหลด</div><h2>${cpiEsc(monthFull[periodRow.m])} ${String(periodRow.y).slice(-2)} · ${cpiEsc(getRegionLabelTH(region,currentDatasetType))}</h2><p>แสดงค่าจากไฟล์ที่อัปโหลด และนับรายการตามอัตราการเปลี่ยนแปลง</p></div><span class="cpi-source-badge">ชุด ${currentDatasetType} · ${full?'ทุกหมวดสินค้า':'ตามตัวกรอง'}</span></div><div class="cpi-check-grid">${cards}</div><details class="cpi-sources"><summary>ไฟล์ที่ใช้และหลักการนับ</summary><p>นับขึ้น / คงเดิม / ลงจากค่า MoM, YoY หรือ AoA รายสินค้า ใช้ Contribution เรียงลำดับผลกระทบ ค่าว่างแสดง — และไม่นับเป็นคงเดิม</p><ul>${files.map(file=>`<li>${cpiEsc(file)}</li>`).join('')}</ul></details>`;
 }
+</script>
+<script>
+/* Press Contribution export, ported from CTB_Press CPI.ipynb. Source CTB values only; no estimated contribution. */
+const PRESS_SPEC = [["0000000", "ดัชนีราคาผู้บริโภคทั่วไป", "summary"], ["1000000", "หมวดอาหารและเครื่องดื่มไม่มีแอลกอฮอล์", "group"], ["1110000", "ข้าว แป้งและผลิตภัณฑ์จากแป้ง", "normal"], ["1120000", "เนื้อสัตว์ เป็ดไก่และสัตว์น้ำ", "normal"], ["1130000", "ไข่และผลิตภัณฑ์นม", "normal"], ["1140000", "ผักและผลไม้", "normal"], ["1141100", "- ผักสด", "sub"], ["1142100", "- ผลไม้สด", "sub"], ["1150000", "เครื่องประกอบอาหาร", "normal"], ["1160000", "เครื่องดื่มไม่มีแอลกอฮอล์", "normal"], ["1170000", "ผลิตภัณฑ์น้ำตาล", "normal"], ["1200000", "อาหารสำเร็จรูป", "normal"], ["1230000", "- อาหารพร้อมทาน", "sub"], ["1240000", "- อาหารจากร้านยอดนิยม", "sub"], ["1250000", "- อาหารฟาสต์ฟู้ด/delivery", "sub"], ["8000000", "หมวดอื่น ๆ ที่ไม่ใช่อาหารและเครื่องดื่ม", "group"], ["2000000", "หมวดเครื่องนุ่งห่มและรองเท้า", "normal"], ["3000000", "หมวดเคหสถาน", "normal"], ["4000000", "หมวดการตรวจรักษาและบริการส่วนบุคคล", "normal"], ["5000000", "หมวดพาหนะ การขนส่ง และการสื่อสาร", "normal"], ["5100000", "- ค่าโดยสารสาธารณะ", "sub"], ["5220000", "- น้ำมันเชื้อเพลิง", "sub"], ["5400000", "- การสื่อสาร", "sub"], ["6000000", "หมวดการบันเทิง การอ่าน การศึกษาฯ", "normal"], ["7000000", "หมวดยาสูบและเครื่องดื่มมีแอลกอฮอล์", "normal"], ["9300000", "ดัชนีราคาผู้บริโภคพื้นฐาน *", "summary"], ["9000000", "กลุ่มอาหารสดและพลังงาน", "group"], ["9100000", "- อาหารสด", "sub"], ["9200000", "- พลังงาน", "sub"]];
+const PRESS_TARGETS = ["0000000", "1000000", "1110000", "1120000", "1130000", "1140000", "1141100", "1142100", "1150000", "1160000", "1170000", "1200000", "1230000", "1240000", "1250000", "8000000", "2000000", "3000000", "4000000", "5000000", "5100000", "5220000", "5400000", "6000000", "7000000", "9300000", "9000000", "9100000", "9200000"];
+const PRESS_FOOD = new Set(["1111001", "1111002", "1112104", "1112202", "1112203", "1112205", "1112207", "1112210", "1121101", "1121103", "1121104", "1121105", "1121106", "1121107", "1121203", "1121204", "1121205", "1121207", "1121209", "1121210", "1121211", "1122102", "1123101", "1123102", "1123103", "1123104", "1123202", "1123203", "1123204", "1123210", "1123301", "1123302", "1123304", "1123305", "1123306", "1123307", "1123309", "1123310", "1123401", "1123402", "1123403", "1123404", "1123406", "1123407", "1123408", "1123501", "1123503", "1123504", "1123505", "1131001", "1131002", "1132001", "1132002", "1132003", "1132004", "1132006", "1141101", "1141102", "1141103", "1141104", "1141105", "1141106", "1141107", "1141108", "1141109", "1141110", "1141111", "1141112", "1141113", "1141114", "1141115", "1141116", "1141117", "1141118", "1141119", "1141121", "1141122", "1141123", "1141126", "1141127", "1141128", "1141129", "1141131", "1141132", "1141133", "1141134", "1141135", "1141136", "1141201", "1141203", "1141204", "1141207", "1141208", "1142101", "1142102", "1142103", "1142104", "1142105", "1142106", "1142107", "1142108", "1142110", "1142111", "1142112", "1142113", "1142114", "1142115", "1142116", "1142117", "1142119", "1142120", "1142121", "1142124", "1142202", "1142204"]);
+const PRESS_ENERGY = new Set(["3210001", "3220001", "5220003", "5220004", "5220005", "5220006", "5220007", "5220009", "5220010", "5220011", "5220013"]);
+const PRESS_METRICS=['mom','yoy','aoa'];
+const pressCode=r=>String(r.code).slice(0,7);
+const pressName=r=>r?.press?.name||r?.name||null;
+const pressNumber=(r,k)=>r?.press && Number.isFinite(r.press[k]) ? r.press[k] : null;
+const pressFirst = rows => {const m=new Map();for(const r of rows)if(!m.has(pressCode(r)))m.set(pressCode(r),r);return m;};
+function pressGroup(r,code){
+ const c=pressCode(r),food=PRESS_FOOD.has(c),en=PRESS_ENERGY.has(c);
+ if(code==='0000000')return true;
+ if(code==='8000000')return /^[2-7]/.test(c);
+ if(code==='9000000')return food||en;
+ if(code==='9100000')return food;
+ if(code==='9200000')return en;
+ if(code==='9300000')return !food&&!en;
+ return c.startsWith(code.replace(/0+$/,''));
+}
+function pressRank(items,code,metric,n,uniqueFirst=false){
+ const key='c_'+metric;
+ let pool=items.filter(r=>pressGroup(r,code));
+ if(uniqueFirst)pool=[...pressFirst(pool).values()];
+ pool=pool.filter(r=>pressNumber(r,key)!==null);
+ if(!uniqueFirst)pool=[...pressFirst(pool).values()];
+ return {top:pool.filter(r=>pressNumber(r,key)>0).sort((a,b)=>pressNumber(b,key)-pressNumber(a,key)).slice(0,n),
+ bot:pool.filter(r=>pressNumber(r,key)<0).sort((a,b)=>pressNumber(a,key)-pressNumber(b,key)).slice(0,n)};
+}
+function pressJoin(rows){const n=rows.map(r=>String(pressName(r)||'').trim()).filter(Boolean);return n.length<2?(n[0]||'-'):n.slice(0,-1).join(' ')+' และ '+n.at(-1);}
+function pressBook(rows,previous,period,region,overallN=30){
+ overallN=Number.isInteger(overallN)&&overallN>=1&&overallN<=100?overallN:30;
+ const tag=String(period.y).slice(-2)+String(period.m).padStart(2,'0');
+ const title=monthFull[period.m]+' '+period.y,short=monthShort[period.m]+' '+String(period.y).slice(-2);
+ const prev=previousThaiPeriod(period),ptitle=monthFull[prev.m]+' '+prev.y,pshort=monthShort[prev.m]+' '+String(prev.y).slice(-2);
+ const groups=pressFirst(rows),prior=pressFirst(previous),items=rows.filter(r=>pressCode(r).slice(5,7)!=='00');
+ const book=[];
+ const mk=(name)=>({name,rows:new Map(),merges:[],widths:[],heights:{},freeze:[0,0],print:'',repeat:'',fit:[1,0]});
+ const put=(s,r,c,v,style=0)=>{if(!s.rows.has(r))s.rows.set(r,new Map());s.rows.get(r).set(c,{v,style});};
+ const merge=(s,r,c,r2,c2,v,style=0)=>{for(let rr=r;rr<=r2;rr++)for(let cc=c;cc<=c2;cc++)put(s,rr,cc,rr===r&&cc===c?v:null,style);s.merges.push([r,c,r2,c2]);};
+ const numstyle=v=>v===null?4:v>0?5:v<0?6:4;
+ const rowName=pressName;
+ const label=m=>({mom:'MoM',yoy:'YoY',aoa:'AoA'})[m];
+ const detail=(s,configs,n,all=false)=>{
+  const top=8,topEnd=top+n-1,topSent=topEnd+1,botHdr=topSent+2,botStart=botHdr+1,botEnd=botStart+n-1,botSent=botEnd+1;
+  for(const [r,v,st] of [[3,'รหัส (7 หลัก)',1],[4,'หมวด / รายการ',2],[5,all?'% รวมทุกรายการ':'% ('+label(configs[0].m)+')',3],[6,'รายละเอียด',2],[7,'TOP '+n+' (สูงขึ้น)',7],[topSent,'สรุปข้อความ TOP',7],[botHdr,'BOT '+n+' (ลดลง)',8],[botSent,'สรุปข้อความ BOT',8]])put(s,r,1,v,st);
+  s.widths=[24];s.freeze=[6,1];s.fit=all?[1,0]:[0,1];s.repeat=all?'6:6':'A:A';
+  for(let i=0;i<n;i++){put(s,top+i,1,i+1,0);put(s,botStart+i,1,i+1,0);s.heights[top+i]=28;s.heights[botStart+i]=28;}
+  Object.assign(s.heights,{1:34,3:30,4:50,5:30,6:30,7:32,[botHdr]:32,[topSent]:100,[botSent]:100});
+  configs.forEach(({code,m,rank},i)=>{
+   const c=2+i*3,group=groups.get(code),rate=pressNumber(group,m),lbl=label(m);
+   merge(s,3,c,3,c+2,code,1);merge(s,4,c,4,c+2,(pressName(group)||'รหัส '+code)+(all?' ('+lbl+')':''),2);
+   merge(s,5,c,5,c+2,rate,numstyle(rate));put(s,6,c,'รายการสินค้า',2);put(s,6,c+1,lbl,2);put(s,6,c+2,'CTB '+lbl,2);
+   merge(s,7,c,7,c+2,'TOP '+n+(all?' — '+lbl:' (สูงขึ้น)'),7);merge(s,botHdr,c,botHdr,c+2,'BOT '+n+(all?' — '+lbl:' (ลดลง)'),8);
+   for(const [list,start] of [[rank.top,top],[rank.bot,botStart]])for(let j=0;j<n;j++){const r=list[j],v=pressNumber(r,m),ctb=pressNumber(r,'c_'+m);put(s,start+j,c,rowName(r),j%2?9:0);put(s,start+j,c+1,v,numstyle(v));put(s,start+j,c+2,ctb,numstyle(ctb));}
+   merge(s,topSent,c,topSent,c+2,pressJoin(rank.top),10);merge(s,botSent,c,botSent,c+2,pressJoin(rank.bot),11);
+   s.widths.push(34,11,12);
+   s.heights[topSent]=Math.max(s.heights[topSent],Math.ceil(pressJoin(rank.top).length/47)*24+12);
+   s.heights[botSent]=Math.max(s.heights[botSent],Math.ceil(pressJoin(rank.bot).length/47)*24+12);
+  });
+ };
+ for(const m of PRESS_METRICS){
+  const lbl=label(m),cfg=PRESS_TARGETS.map(code=>({code,m,rank:pressRank(items,code,m,10)}));
+  const s=mk('CTB_'+lbl);put(s,1,1,'สรุป TOP 10 และ BOT 10 ตาม Contribute'+lbl+' ('+tag+') — มุมมอง '+lbl,12);detail(s,cfg,10);book.push(s);
+  const e=mk('Exec_'+lbl);put(e,1,1,'สรุปผู้บริหาร รายการสินค้า TOP 10 และ BOT 10 ('+tag+') — มุมมอง '+lbl,12);e.widths=[16,40,13,50,50];e.freeze=[3,3];e.repeat='3:3';
+  ['รหัส (7 หลัก)','หมวด / รายการ','% ('+lbl+')','สรุปข้อความ TOP','สรุปข้อความ BOT'].forEach((v,i)=>put(e,3,i+1,v,[1,2,3,7,8][i]));e.heights[1]=34;e.heights[3]=34;
+  cfg.forEach(({code,rank},i)=>{const r=i+4,g=groups.get(code),rate=pressNumber(g,m),t=pressJoin(rank.top),b=pressJoin(rank.bot);[code,pressName(g)||'รหัส '+code,rate,t,b].forEach((v,j)=>put(e,r,j+1,v,[1,2,numstyle(rate),10,11][j]));e.heights[r]=Math.max(34,Math.ceil(Math.max(t.length,b.length)/43)*24+10);});book.push(e);
+ }
+ const a=mk('0000000_'+overallN+'items');put(a,1,1,'สรุปรวมทุกรายการ (0000000) TOP '+overallN+' และ BOT '+overallN+' เรียง MoM / YoY / AoA ('+tag+')',12);
+ detail(a,PRESS_METRICS.map(m=>({code:'0000000',m,rank:pressRank(items,'0000000',m,overallN,true)})),overallN,true);book.push(a);
+ const t=mk('Table1');put(t,1,1,'ตาราง 1 ดัชนีราคาผู้บริโภคทั่วไป ประจำเดือน '+title+' ('+tag+')',12);
+ merge(t,3,1,5,1,'รหัส (7 หลัก)',2);merge(t,3,2,5,2,'รายการ',2);merge(t,3,3,5,3,'สัดส่วนน้ำหนัก\n('+short+')',2);
+ for(const [c,full,sh] of [[4,title,short],[8,ptitle,pshort]]){merge(t,3,c,3,c+3,full,2);merge(t,4,c,5,c,'ดัชนี\n'+sh,2);merge(t,4,c+1,4,c+3,'อัตราการเปลี่ยนแปลง',2);['M/M','Y/Y','A/A'].forEach((v,i)=>put(t,5,c+1+i,v,2));}
+ PRESS_SPEC.forEach(([code,name,kind],i)=>{const r=i+6,g=groups.get(code),p=prior.get(code);
+  const vals=[code,name,pressNumber(g,'weight'),pressNumber(g,'idx'),...PRESS_METRICS.map(m=>pressNumber(g,m)),pressNumber(p,'idx')??pressNumber(g,'i_prev_m'),...PRESS_METRICS.map(m=>pressNumber(p,m))];
+  vals.forEach((v,j)=>put(t,r,j+1,v,j<2?(kind==='summary'?13:kind==='group'?2:i%2?9:0):j===2||j===3||j===7?14:numstyle(v)));t.heights[r]=28;});
+ t.widths=[16,47,15,12,12,12,12,12,12,12,12];t.freeze=[5,2];t.repeat='3:5';t.heights[1]=34;t.heights[3]=28;t.heights[4]=28;t.heights[5]=28;book.push(t);
+ return {book,tag,region};
+}
+// Minimal OOXML writer, including style, merges, freeze panes and print setup; no new CDN dependency.
+const pressXml=v=>String(v??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+function pressCol(n){let s='';while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26);}return s;}
+function pressSheetXml(s){
+ const ref=(r,c)=>pressCol(c)+r;
+ const [fr,fc]=s.freeze;
+ let rows='';for(const [r,cells] of [...s.rows.entries()].sort((a,b)=>a[0]-b[0])){
+  rows+='<row r="'+r+'"'+(s.heights[r]?' ht="'+s.heights[r]+'" customHeight="1"':'')+'>';
+  for(const [c,{v,style}] of [...cells.entries()].sort((a,b)=>a[0]-b[0])){
+   const attrs=' r="'+ref(r,c)+'" s="'+style+'"';
+   rows+=v===null||v===undefined?'<c'+attrs+'/>':typeof v==='number'&&Number.isFinite(v)?'<c'+attrs+'><v>'+v+'</v></c>':'<c'+attrs+' t="inlineStr"><is><t xml:space="preserve">'+pressXml(v)+'</t></is></c>';
+  }rows+='</row>';
+ }
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0">'+(fr||fc?'<pane xSplit="'+fc+'" ySplit="'+fr+'" topLeftCell="'+ref(fr+1,fc+1)+'" activePane="bottomRight" state="frozen"/>':'')+'</sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>'+s.widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+rows+'</sheetData>'+(s.merges.length?'<mergeCells count="'+s.merges.length+'">'+s.merges.map(m=>'<mergeCell ref="'+ref(m[0],m[1])+':'+ref(m[2],m[3])+'"/>').join('')+'</mergeCells>':'')+'<pageMargins left=".35" right=".35" top=".4" bottom=".4" header=".2" footer=".2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="'+s.fit[0]+'" fitToHeight="'+s.fit[1]+'"/></worksheet>';
+}
+function pressStyles(){
+ const fonts=[['111827',false],['FFFFFF',true],['1F2937',true],['B91C1C',true],['047857',true],['991B1B',true],['065F46',true]];
+ const fills=['none','gray125','1E3A8A','DBEAFE','EFF6FF','FEE2E2','D1FAE5','F8FAFC','FEF2F2','ECFDF5','D9E1F2'];
+ const styles=[[0,0,0,'left'],[1,2,0,'center'],[2,3,0,'center'],[2,4,0,'center'],[0,0,164,'right'],[3,0,164,'right'],[4,0,164,'right'],[5,5,0,'center'],[6,6,0,'center'],[0,7,0,'left'],[5,8,0,'left'],[6,9,0,'left'],[2,0,0,'left'],[2,10,0,'left'],[0,0,2,'right']];
+ return '<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="+0.00;-0.00;0.00"/></numFmts><fonts count="'+fonts.length+'">'+fonts.map(([c,b])=>'<font>'+(b?'<b/>':'')+'<sz val="16"/><color rgb="FF'+c+'"/><name val="TH SarabunPSK"/></font>').join('')+'</fonts><fills count="'+fills.length+'">'+fills.map((c,i)=>i<2?'<fill><patternFill patternType="'+c+'"/></fill>':'<fill><patternFill patternType="solid"><fgColor rgb="FF'+c+'"/><bgColor indexed="64"/></patternFill></fill>').join('')+'</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>'+['left','right','top','bottom'].map(x=>'<'+x+' style="thin"><color rgb="FF94A3B8"/></'+x+'>').join('')+'<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+styles.length+'">'+styles.map(([f,fill,n,a],i)=>'<xf numFmtId="'+n+'" fontId="'+f+'" fillId="'+fill+'" borderId="'+(i===12?0:1)+'" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="'+a+'" vertical="center" wrapText="1"/></xf>').join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+}
+function pressZip(files){
+ const enc=new TextEncoder(), parts=[],central=[];let offset=0;
+ const crc=bytes=>{let c=0xffffffff;for(const v of bytes){c^=v;for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;};
+ const hdr=(len)=>{const a=new Uint8Array(len),d=new DataView(a.buffer);return {a,u16:(p,v)=>d.setUint16(p,v,true),u32:(p,v)=>d.setUint32(p,v,true)}};
+ for(const [name,body] of files){const n=enc.encode(name),b=enc.encode(body),c=crc(b),l=hdr(30),h=hdr(46);
+  l.u32(0,0x04034b50);l.u16(4,20);l.u16(6,0x800);l.u32(14,c);l.u32(18,b.length);l.u32(22,b.length);l.u16(26,n.length);
+  h.u32(0,0x02014b50);h.u16(4,20);h.u16(6,20);h.u16(8,0x800);h.u32(16,c);h.u32(20,b.length);h.u32(24,b.length);h.u16(28,n.length);h.u32(42,offset);
+  parts.push(l.a,n,b);central.push(h.a,n);offset+=l.a.length+n.length+b.length;
+ }
+ const size=central.reduce((s,a)=>s+a.length,0),e=hdr(22);e.u32(0,0x06054b50);e.u16(8,files.length);e.u16(10,files.length);e.u32(12,size);e.u32(16,offset);
+ const out=new Uint8Array(offset+size+22);let pos=0;for(const p of [...parts,...central,e.a]){out.set(p,pos);pos+=p.length;}return out;
+}
+function pressWorkbookBytes(book){
+ const ns='http://schemas.openxmlformats.org/',main=ns+'spreadsheetml/2006/main',rel=ns+'officeDocument/2006/relationships',pkg=ns+'package/2006/relationships';
+ const nd=book.map((s,i)=>s.repeat?'<definedName name="_xlnm.Print_Titles" localSheetId="'+i+'">\''+s.name+'\'!'+(s.repeat==='A:A'?'$A:$A':s.repeat.split(':').map(v=>'$'+v).join(':'))+'</definedName>':'').join('');
+ const files=[
+ ['[Content_Types].xml','<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+book.map((s,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'],
+ ['_rels/.rels','<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+ ['xl/workbook.xml','<workbook xmlns="'+main+'" xmlns:r="'+rel+'"><bookViews><workbookView/></bookViews><sheets>'+book.map((s,i)=>'<sheet name="'+pressXml(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets><definedNames>'+nd+'</definedNames></workbook>'],
+ ['xl/_rels/workbook.xml.rels','<Relationships xmlns="'+pkg+'">'+book.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(book.length+1)+'" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>'],
+ ['xl/styles.xml',pressStyles()],...book.map((s,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',pressSheetXml(s)])];
+ return pressZip(files);
+}
+function pressOverallCount(){
+ const n=Number(document.getElementById('press-overall-count')?.value);
+ return [10,20,30,40,50,100].includes(n)?n:30;
+}
+function renderPressOverall(period=document.getElementById('periodFilter').value,region=document.getElementById('mainRegionFilter').value){
+ const n=pressOverallCount(),pane=document.getElementById('press-overall-content');
+ const rows=scopedDb(currentDatasetType).filter(r=>r.p===period&&r.region===region&&r.press);
+ const h=rows.find(r=>isHeadlineCode(r.code));
+ document.getElementById('press-overall-title').innerText='รวมทุกรายการ · TOP '+n+' / BOT '+n;
+ document.getElementById('press-overall-meta').innerText=(h?monthFull[h.m]+' '+h.y+' · '+getRegionLabelTH(region,currentDatasetType)+' · ':'')+'เรียงตาม Contribution จริงจากไฟล์ 6.1.7';
+ if(!h||!PRESS_METRICS.some(m=>rows.some(r=>pressNumber(r,'c_'+m)!==null))){pane.innerHTML='<div class="press-overall-placeholder">— ยังไม่มีข้อมูล Contribution สำหรับงวดและพื้นที่นี้ —</div>';return;}
+ const items=rows.filter(r=>pressCode(r).slice(5,7)!=='00');
+ const rankings=PRESS_METRICS.map(m=>pressRank(items,'0000000',m,n,true));
+ const lbl={mom:'MoM',yoy:'YoY',aoa:'AoA'};
+ const esc=pressXml;
+ const fmt=(v,d)=>v===null?'—':(v>0?'+':'')+v.toFixed(d);
+ const num=(v,d)=>'<td class="press-num '+(v===null?'press-empty':v>0?'press-pos':v<0?'press-neg':'')+'">'+fmt(v,d)+'</td>';
+ const header=PRESS_METRICS.map(m=>'<th colspan="3">'+lbl[m]+' · '+fmt(pressNumber(h,m),2)+'%</th>').join('');
+ const sub=PRESS_METRICS.map(m=>'<th>รายการสินค้า</th><th>'+lbl[m]+' (%)</th><th>CTB</th>').join('');
+ let body='';
+ for(const direction of ['top','bot']){
+  body+='<tr class="press-divider '+(direction==='bot'?'press-bottom':'')+'"><td colspan="10">'+(direction==='top'?'TOP '+n+' · ผลกระทบทางบวก':'BOT '+n+' · ผลกระทบทางลบ')+'</td></tr>';
+  for(let i=0;i<n;i++){
+   body+='<tr><td>'+(i+1)+'</td>'+rankings.map((rank,j)=>{
+    const r=rank[direction][i],m=PRESS_METRICS[j];
+    return '<td title="'+esc(r?pressCode(r):'')+'">'+esc(pressName(r)||'—')+'</td>'+num(pressNumber(r,m),2)+num(pressNumber(r,'c_'+m),5);
+   }).join('')+'</tr>';
+  }
+  body+='<tr class="press-summary"><td>สรุป</td>'+rankings.map(rank=>'<td colspan="3">'+esc(pressJoin(rank[direction]))+'</td>').join('')+'</tr>';
+ }
+ pane.innerHTML='<table class="press-overall-table"><colgroup><col style="width:44px">'+PRESS_METRICS.map(()=>'<col style="width:18%"><col style="width:6.5%"><col style="width:7.5%">').join('')+'</colgroup><thead><tr><th rowspan="2">อันดับ</th>'+header+'</tr><tr>'+sub+'</tr></thead><tbody>'+body+'</tbody></table>';
+}
+function exportPressContribution(){
+ const period=document.getElementById('periodFilter').value,region=document.getElementById('mainRegionFilter').value;
+ const rows=scopedDb(currentDatasetType).filter(r=>r.p===period&&r.region===region&&r.press);
+ const headline=rows.find(r=>isHeadlineCode(r.code));
+ if(!headline||!PRESS_METRICS.some(m=>rows.some(r=>pressNumber(r,'c_'+m)!==null))){alert('ไม่พบข้อมูล ContributeMoM / YoY / AoA จากรายงาน 6.1.7 ของงวดและพื้นที่ที่เลือก');return;}
+ const pp=previousThaiPeriod(headline),prior=scopedDb(currentDatasetType).filter(r=>r.m===pp.m&&r.y===pp.y&&r.region===region&&r.press);
+ const result=pressBook(rows,prior,headline,region,pressOverallCount()),bytes=pressWorkbookBytes(result.book);
+ const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download='Press_CPI_TOP10_BOT10_'+result.tag+'_'+region+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
 </script>
 </body>
 </html>
