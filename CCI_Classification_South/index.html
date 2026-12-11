@@ -626,7 +626,7 @@
     <div class="nav-inner">
       <div class="nav-title">
         <span>CCI Report Studio</span>
-        <span class="nav-badge">Auto-Detect Engine</span>
+        <span class="nav-badge">Exact-Sync Engine v8</span>
       </div>
       <div class="nav-meta">รองรับการจับคู่ชื่อพื้นที่อัตโนมัติ (ตัดคำนำหน้า จ./อ./ต./แขวง/เขต)</div>
     </div>
@@ -834,6 +834,7 @@
       if (currentTab === "nam") {
         thead.innerHTML = `
           <tr>
+            <th>แถว Excel</th>
             <th>จังหวัด (A)</th>
             <th>อำเภอ (B)</th>
             <th>ตำบล (C)</th>
@@ -865,6 +866,14 @@
       for (const item of sliced) {
         const tr = document.createElement("tr");
         if (item.rowClass) tr.className = item.rowClass;
+
+        if (currentTab === "nam") {
+          const tdRow = document.createElement("td");
+          tdRow.style.color = "#86868b";
+          tdRow.style.fontSize = "12px";
+          tdRow.textContent = item.excelRow ? `แถว ${item.excelRow}` : "-";
+          tr.appendChild(tdRow);
+        }
 
         item.cells.forEach((val, idx) => {
           const td = document.createElement("td");
@@ -1097,14 +1106,31 @@
         const wbTarget = new ExcelJS.Workbook();
         await wbTarget.xlsx.load(tplBuffer);
 
+        // บังคับให้ Excel คำนวณสูตรใหม่ทันทีที่เปิดไฟล์
+        wbTarget.calcProperties = { fullCalcOnLoad: true };
+
         const sumPreviewRows = [];
         const namPreviewRows = [];
+
+        // ฟังก์ชันช่วยปลด Merge ในช่วงแถวที่กำหนด เพื่อป้องกันเซลล์ผสานเดิมค้างทับข้อมูลใหม่
+        function unmergeRowsFrom(ws, startRow) {
+          const merges = (ws.model && Array.isArray(ws.model.merges)) ? [...ws.model.merges] : [];
+          for (const range of merges) {
+            const match = range.match(/^[A-Z]+(\d+):[A-Z]+(\d+)$/);
+            if (match) {
+              const r1 = parseInt(match[1], 10);
+              const r2 = parseInt(match[2], 10);
+              if (r2 >= startRow) {
+                try { ws.unMergeCells(range); } catch (e) {}
+              }
+            }
+          }
+        }
 
         // --- 4.1 ชีต 'สรุปตามพื้นที่' ---
         const wsSum = wbTarget.worksheets.find(s => s.name.startsWith("สรุปตามพื้นที่"));
         let sumCountCol = 4; // ค่าเริ่มต้นคอลัมน์ D
         if (wsSum) {
-          // ตรวจหาคอลัมน์ตัวเลขจากแถวที่ 2 (ถ้ามีหัวคอลัมน์ต่อจาก C)
           const sumHeader2 = wsSum.getRow(2);
           for (let c = 4; c <= Math.max(6, wsSum.columnCount); c++) {
             if (cleanStr(sumHeader2.getCell(c).value)) {
@@ -1196,38 +1222,53 @@
         }
         const namCountColLetter = colLetter(namCountCol);
 
-        // ค้นหาสไตล์ของแถวรายชื่อเจ้าหน้าที่จากไฟล์ต้นแบบ
-        let sampleOfficerStyles = null;
+        // เก็บสไตล์ต้นแบบของแต่ละระดับแถว (จังหวัด / อำเภอ / ตำบล / เจ้าหน้าที่ / รวม)
+        let sampleProvStyles = null;
+        let sampleDistStyles = null;
         let sampleSubdistStyles = null;
+        let sampleOfficerStyles = null;
+        let sampleTotalStyles = null;
+        let defaultRowHeight = 20;
+
         for (let r = 3; r <= wsNam.rowCount; r++) {
           const checkRow = wsNam.getRow(r);
+          if (checkRow.height && defaultRowHeight === 20) defaultRowHeight = checkRow.height;
           const vA = cleanStr(checkRow.getCell(1).value);
           const vB = cleanStr(checkRow.getCell(2).value);
           const vC = cleanStr(checkRow.getCell(3).value);
           const vD = cleanStr(checkRow.getCell(4).value);
 
-          if (!vA && !vB && vC && !sampleSubdistStyles) {
-            sampleSubdistStyles = [];
+          const captureStyles = () => {
+            const arr = [];
             for (let c = 1; c <= namCountCol; c++) {
-              sampleSubdistStyles.push(cloneStyle(checkRow.getCell(c).style));
+              arr.push(cloneStyle(checkRow.getCell(c).style));
             }
-          }
-          if (!vA && !vB && !vC && vD) {
-            sampleOfficerStyles = [];
-            for (let c = 1; c <= namCountCol; c++) {
-              sampleOfficerStyles.push(cloneStyle(checkRow.getCell(c).style));
-            }
-            break;
+            return arr;
+          };
+
+          if ((vB === "รวม" || vB.startsWith("รวม")) && !vA && !sampleTotalStyles) {
+            sampleTotalStyles = captureStyles();
+          } else if (vA && !sampleProvStyles) {
+            sampleProvStyles = captureStyles();
+          } else if (!vA && vB && !sampleDistStyles) {
+            sampleDistStyles = captureStyles();
+          } else if (!vA && !vB && vC && !sampleSubdistStyles) {
+            sampleSubdistStyles = captureStyles();
+          } else if (!vA && !vB && !vC && vD && !sampleOfficerStyles) {
+            sampleOfficerStyles = captureStyles();
           }
         }
+
+        // สร้างสไตล์ของแถวรายชื่อเจ้าหน้าที่ให้สะอาด (ตัวอักษรสีน้ำเงินเข้ม/ดำ ไม่มีพื้นหลังทึบ)
         if (!sampleOfficerStyles) {
-          sampleOfficerStyles = sampleSubdistStyles
-            ? sampleSubdistStyles.map((st, idx) => {
+          const base = sampleSubdistStyles || sampleDistStyles || sampleProvStyles;
+          sampleOfficerStyles = base
+            ? base.map((st, idx) => {
                 const cloned = cloneStyle(st);
                 cloned.fill = { type: "pattern", pattern: "none" };
                 if (cloned.font) {
                   cloned.font.bold = false;
-                  cloned.font.color = { argb: "FF000000" };
+                  cloned.font.color = idx === 3 ? { argb: "FF0071E3" } : { argb: "FF1D1D1F" };
                 }
                 if (idx === 3) {
                   cloned.alignment = { ...(cloned.alignment || {}), horizontal: "left", vertical: "middle" };
@@ -1241,8 +1282,11 @@
             : Array.from({ length: namCountCol }, () => ({}));
         }
 
+        // อ่านโครงสร้างพื้นที่หลักจากไฟล์ต้นแบบ (ข้ามแถวเจ้าหน้าที่เก่าที่ไม่มี A, B, C)
         const templateRows = [];
         const origMaxRow = wsNam.rowCount;
+        const origMaxCol = Math.max(namCountCol, wsNam.columnCount);
+
         for (let r = 3; r <= origMaxRow; r++) {
           const row = wsNam.getRow(r);
           const vals = [];
@@ -1252,7 +1296,7 @@
             vals.push(cell.value);
             styles.push(cloneStyle(cell.style));
           }
-          const height = row.height;
+          const height = row.height || defaultRowHeight;
 
           if (!cleanStr(vals[0]) && !cleanStr(vals[1]) && !cleanStr(vals[2])) {
             continue;
@@ -1260,21 +1304,15 @@
           templateRows.push({ vals, styles, height });
         }
 
-        if (origMaxRow >= 3) {
-          wsNam.spliceRows(3, origMaxRow - 2);
-        }
-
-        let currRow = 3;
+        // สร้างรายการแถวทั้งหมดที่จะเขียนลงไฟล์ Excel และแสดงใน Data Preview ให้ตรงกัน 100%
+        const outputPlan = [];
         let currP = "";
         let currD = "";
-        let provRowIdx = null;
-        let distRowIdx = null;
-        let provDistRows = [];
-        let distSubdistRows = [];
-        const allProvRows = [];
-
-        let provPreviewIdx = null;
-        let distPreviewIdx = null;
+        let provPlanIdx = null;
+        let distPlanIdx = null;
+        let provDistExcelRows = [];
+        let distSubdistExcelRows = [];
+        const allProvExcelRows = [];
         let provRunningSum = 0;
         let distRunningSum = 0;
         let grandRunningSum = 0;
@@ -1286,122 +1324,103 @@
           const bStr = cleanStr(b);
           const cStr = cleanStr(cVal);
 
+          // 1) แถว 'รวม' ท้ายตาราง
           if ((bStr === "รวม" || bStr.startsWith("รวม")) && !pStr) {
-            if (distRowIdx !== null && distSubdistRows.length > 0) {
-              wsNam.getRow(distRowIdx).getCell(namCountCol).value = {
-                formula: `SUM(${distSubdistRows.map(r => `${namCountColLetter}${r}`).join(",")})`,
-                result: distRunningSum
-              };
+            if (distPlanIdx !== null) {
+              outputPlan[distPlanIdx].countVal = distRunningSum;
+              outputPlan[distPlanIdx].formula = distSubdistExcelRows.length > 0
+                ? `SUM(${distSubdistExcelRows.map(r => `${namCountColLetter}${r}`).join(",")})`
+                : null;
             }
-            if (provRowIdx !== null && provDistRows.length > 0) {
-              wsNam.getRow(provRowIdx).getCell(namCountCol).value = {
-                formula: `SUM(${provDistRows.map(r => `${namCountColLetter}${r}`).join(",")})`,
-                result: provRunningSum
-              };
+            if (provPlanIdx !== null) {
+              outputPlan[provPlanIdx].countVal = provRunningSum;
+              outputPlan[provPlanIdx].formula = provDistExcelRows.length > 0
+                ? `SUM(${provDistExcelRows.map(r => `${namCountColLetter}${r}`).join(",")})`
+                : null;
             }
-            if (distPreviewIdx !== null) namPreviewRows[distPreviewIdx].cells[4] = distRunningSum;
-            if (provPreviewIdx !== null) namPreviewRows[provPreviewIdx].cells[4] = provRunningSum;
 
-            const rObj = wsNam.getRow(currRow);
-            rObj.getCell(2).value = b;
-            const totalVal = allProvRows.length > 0 ? grandRunningSum : cciRowsCount;
-            rObj.getCell(namCountCol).value = allProvRows.length > 0
-              ? { formula: `SUM(${allProvRows.map(r => `${namCountColLetter}${r}`).join(",")})`, result: totalVal }
-              : cciRowsCount;
-
-            for (let c = 1; c <= namCountCol; c++) {
-              copyCellStyle(styles[c - 1], rObj.getCell(c));
-            }
-            if (!rObj.getCell(namCountCol).numFmt) rObj.getCell(namCountCol).numFmt = "#,##0";
-            if (height) rObj.height = height;
-
-            namPreviewRows.push({
+            const excelRow = 3 + outputPlan.length;
+            const totalVal = allProvExcelRows.length > 0 ? grandRunningSum : cciRowsCount;
+            outputPlan.push({
+              excelRow,
               rowClass: "row-total",
-              cells: ["", bStr, "", "", totalVal]
+              cells: [null, b, null, null],
+              previewCells: ["", bStr, "", "", totalVal],
+              countVal: totalVal,
+              formula: allProvExcelRows.length > 0
+                ? `SUM(${allProvExcelRows.map(r => `${namCountColLetter}${r}`).join(",")})`
+                : null,
+              styles: sampleTotalStyles || styles,
+              height
             });
-
-            currRow++;
             continue;
           }
 
+          // 2) แถวระดับจังหวัด (คอลัมน์ A)
           if (pStr) {
-            if (distRowIdx !== null && distSubdistRows.length > 0) {
-              wsNam.getRow(distRowIdx).getCell(namCountCol).value = {
-                formula: `SUM(${distSubdistRows.map(r => `${namCountColLetter}${r}`).join(",")})`,
-                result: distRunningSum
-              };
+            if (distPlanIdx !== null) {
+              outputPlan[distPlanIdx].countVal = distRunningSum;
+              outputPlan[distPlanIdx].formula = distSubdistExcelRows.length > 0
+                ? `SUM(${distSubdistExcelRows.map(r => `${namCountColLetter}${r}`).join(",")})`
+                : null;
             }
-            if (provRowIdx !== null && provDistRows.length > 0) {
-              wsNam.getRow(provRowIdx).getCell(namCountCol).value = {
-                formula: `SUM(${provDistRows.map(r => `${namCountColLetter}${r}`).join(",")})`,
-                result: provRunningSum
-              };
+            if (provPlanIdx !== null) {
+              outputPlan[provPlanIdx].countVal = provRunningSum;
+              outputPlan[provPlanIdx].formula = provDistExcelRows.length > 0
+                ? `SUM(${provDistExcelRows.map(r => `${namCountColLetter}${r}`).join(",")})`
+                : null;
             }
-            if (distPreviewIdx !== null) namPreviewRows[distPreviewIdx].cells[4] = distRunningSum;
-            if (provPreviewIdx !== null) namPreviewRows[provPreviewIdx].cells[4] = provRunningSum;
 
+            const excelRow = 3 + outputPlan.length;
             currP = pStr;
             currD = "";
-            provRowIdx = currRow;
-            provDistRows = [];
-            distRowIdx = null;
-            distSubdistRows = [];
-            allProvRows.push(currRow);
-
-            provPreviewIdx = namPreviewRows.length;
-            distPreviewIdx = null;
+            provPlanIdx = outputPlan.length;
+            provDistExcelRows = [];
+            distPlanIdx = null;
+            distSubdistExcelRows = [];
+            allProvExcelRows.push(excelRow);
             provRunningSum = 0;
             distRunningSum = 0;
 
-            const rObj = wsNam.getRow(currRow);
-            rObj.getCell(1).value = a;
-            rObj.getCell(namCountCol).value = 0;
-            for (let c = 1; c <= namCountCol; c++) {
-              copyCellStyle(styles[c - 1], rObj.getCell(c));
-            }
-            if (!rObj.getCell(namCountCol).numFmt) rObj.getCell(namCountCol).numFmt = "#,##0";
-            if (height) rObj.height = height;
-
-            namPreviewRows.push({
+            outputPlan.push({
+              excelRow,
               rowClass: "row-prov",
-              cells: [pStr, "", "", "", 0]
+              cells: [a, null, null, null],
+              previewCells: [pStr, "", "", "", 0],
+              countVal: 0,
+              formula: null,
+              styles: sampleProvStyles || styles,
+              height
             });
 
-            currRow++;
-
+          // 3) แถวระดับอำเภอ (คอลัมน์ B)
           } else if (bStr) {
-            if (distRowIdx !== null && distSubdistRows.length > 0) {
-              wsNam.getRow(distRowIdx).getCell(namCountCol).value = {
-                formula: `SUM(${distSubdistRows.map(r => `${namCountColLetter}${r}`).join(",")})`,
-                result: distRunningSum
-              };
+            if (distPlanIdx !== null) {
+              outputPlan[distPlanIdx].countVal = distRunningSum;
+              outputPlan[distPlanIdx].formula = distSubdistExcelRows.length > 0
+                ? `SUM(${distSubdistExcelRows.map(r => `${namCountColLetter}${r}`).join(",")})`
+                : null;
             }
-            if (distPreviewIdx !== null) namPreviewRows[distPreviewIdx].cells[4] = distRunningSum;
 
+            const excelRow = 3 + outputPlan.length;
             currD = bStr;
-            distRowIdx = currRow;
-            distSubdistRows = [];
-            provDistRows.push(currRow);
-
-            distPreviewIdx = namPreviewRows.length;
+            distPlanIdx = outputPlan.length;
+            distSubdistExcelRows = [];
+            provDistExcelRows.push(excelRow);
             distRunningSum = 0;
 
-            const rObj = wsNam.getRow(currRow);
-            rObj.getCell(2).value = b;
-            rObj.getCell(namCountCol).value = 0;
-            for (let c = 1; c <= namCountCol; c++) {
-              copyCellStyle(styles[c - 1], rObj.getCell(c));
-            }
-            if (!rObj.getCell(namCountCol).numFmt) rObj.getCell(namCountCol).numFmt = "#,##0";
-            if (height) rObj.height = height;
-
-            namPreviewRows.push({
+            outputPlan.push({
+              excelRow,
               rowClass: "row-dist",
-              cells: ["", bStr, "", "", 0]
+              cells: [null, b, null, null],
+              previewCells: ["", bStr, "", "", 0],
+              countVal: 0,
+              formula: null,
+              styles: sampleDistStyles || styles,
+              height
             });
 
-            currRow++;
-
+          // 4) แถวระดับตำบล (คอลัมน์ C) + แทรกรายชื่อเจ้าหน้าที่ (คอลัมน์ D)
           } else if (cStr) {
             const kp = areaKey(currP, "prov");
             const kd = areaKey(currD, "dist");
@@ -1409,27 +1428,24 @@
             const subKey = `${kp}|${kd}|${ks}`;
 
             const subCnt = subdistCounts.get(subKey) || 0;
-            distSubdistRows.push(currRow);
+            const subExcelRow = 3 + outputPlan.length;
+            distSubdistExcelRows.push(subExcelRow);
             distRunningSum += subCnt;
             provRunningSum += subCnt;
             grandRunningSum += subCnt;
 
-            const rObj = wsNam.getRow(currRow);
-            rObj.getCell(3).value = cVal;
-            rObj.getCell(namCountCol).value = subCnt;
-            for (let c = 1; c <= namCountCol; c++) {
-              copyCellStyle(styles[c - 1], rObj.getCell(c));
-            }
-            if (!rObj.getCell(namCountCol).numFmt) rObj.getCell(namCountCol).numFmt = "#,##0";
-            if (height) rObj.height = height;
-
-            namPreviewRows.push({
+            outputPlan.push({
+              excelRow: subExcelRow,
               rowClass: "row-subdist",
-              cells: ["", "", cStr, "", subCnt]
+              cells: [null, null, cVal, null],
+              previewCells: ["", "", cStr, "", subCnt],
+              countVal: subCnt,
+              formula: null,
+              styles: sampleSubdistStyles || styles,
+              height
             });
 
-            currRow++;
-
+            // รวบรวมรายชื่อเจ้าหน้าที่ใต้ตำบลนี้
             const officersInSub = subdistOfficers.get(subKey) || new Map();
             const officerList = Array.from(officersInSub.entries()).map(([ko, offCnt]) => {
               const dispMap = officerDisplay.get(`${subKey}|${ko}`);
@@ -1454,39 +1470,93 @@
             });
 
             for (const off of officerList) {
-              const offRow = wsNam.getRow(currRow);
-              offRow.getCell(4).value = off.dispName;
-              offRow.getCell(namCountCol).value = off.offCnt;
-              for (let c = 1; c <= namCountCol; c++) {
-                copyCellStyle(sampleOfficerStyles[c - 1], offRow.getCell(c));
-              }
-              if (!offRow.getCell(namCountCol).numFmt) offRow.getCell(namCountCol).numFmt = "#,##0";
-              if (height) offRow.height = height;
-
-              namPreviewRows.push({
+              const offExcelRow = 3 + outputPlan.length;
+              outputPlan.push({
+                excelRow: offExcelRow,
                 rowClass: "row-officer",
-                cells: ["", "", "", off.dispName, off.offCnt]
+                cells: [null, null, null, off.dispName],
+                previewCells: ["", "", "", off.dispName, off.offCnt],
+                countVal: off.offCnt,
+                formula: null,
+                styles: sampleOfficerStyles,
+                height
               });
-
-              currRow++;
             }
           }
         }
 
-        if (distRowIdx !== null && distSubdistRows.length > 0) {
-          wsNam.getRow(distRowIdx).getCell(namCountCol).value = {
-            formula: `SUM(${distSubdistRows.map(r => `${namCountColLetter}${r}`).join(",")})`,
-            result: distRunningSum
-          };
+        // ปิดยอดจังหวัดและอำเภอสุดท้าย
+        if (distPlanIdx !== null) {
+          outputPlan[distPlanIdx].countVal = distRunningSum;
+          outputPlan[distPlanIdx].formula = distSubdistExcelRows.length > 0
+            ? `SUM(${distSubdistExcelRows.map(r => `${namCountColLetter}${r}`).join(",")})`
+            : null;
         }
-        if (provRowIdx !== null && provDistRows.length > 0) {
-          wsNam.getRow(provRowIdx).getCell(namCountCol).value = {
-            formula: `SUM(${provDistRows.map(r => `${namCountColLetter}${r}`).join(",")})`,
-            result: provRunningSum
-          };
+        if (provPlanIdx !== null) {
+          outputPlan[provPlanIdx].countVal = provRunningSum;
+          outputPlan[provPlanIdx].formula = provDistExcelRows.length > 0
+            ? `SUM(${provDistExcelRows.map(r => `${namCountColLetter}${r}`).join(",")})`
+            : null;
         }
-        if (distPreviewIdx !== null) namPreviewRows[distPreviewIdx].cells[4] = distRunningSum;
-        if (provPreviewIdx !== null) namPreviewRows[provPreviewIdx].cells[4] = provRunningSum;
+
+        // ซิงค์ค่า previewCells[4] ของทุกแถวให้ตรงกับ countVal สุดท้ายเป๊ะๆ
+        for (const pRow of outputPlan) {
+          pRow.previewCells[4] = pRow.countVal;
+          namPreviewRows.push({
+            excelRow: pRow.excelRow,
+            rowClass: pRow.rowClass,
+            cells: pRow.previewCells
+          });
+        }
+
+        // เขียนลงชีต 'รายชื่อ' แบบเขียนทับเซลล์ต่อเซลล์ (In-place Cell Overwrite) ไม่ใช้ spliceRows เพื่อไม่ให้สไตล์/ความกว้างคอลัมน์เพี้ยน
+        unmergeRowsFrom(wsNam, 3);
+        const totalRowsToClear = Math.max(origMaxRow, 3 + outputPlan.length + 20);
+        for (let r = 3; r <= totalRowsToClear; r++) {
+          const rowObj = wsNam.getRow(r);
+          for (let c = 1; c <= origMaxCol; c++) {
+            const cell = rowObj.getCell(c);
+            cell.value = null;
+            cell.style = {};
+          }
+        }
+
+        for (let i = 0; i < outputPlan.length; i++) {
+          const item = outputPlan[i];
+          const rObj = wsNam.getRow(item.excelRow);
+          rObj.getCell(1).value = item.cells[0];
+          rObj.getCell(2).value = item.cells[1];
+          rObj.getCell(3).value = item.cells[2];
+          rObj.getCell(4).value = item.cells[3];
+
+          const valCell = rObj.getCell(namCountCol);
+          if (item.formula) {
+            valCell.value = { formula: item.formula, result: item.countVal };
+          } else {
+            valCell.value = item.countVal;
+          }
+
+          for (let c = 1; c <= namCountCol; c++) {
+            copyCellStyle(item.styles[c - 1], rObj.getCell(c));
+          }
+
+          // บังคับจัดวางชิดซ้าย/ขวาและรูปแบบตัวเลขให้ตรงตามระดับแถว
+          rObj.getCell(1).alignment = { ...(rObj.getCell(1).alignment || {}), horizontal: "left", vertical: "middle" };
+          rObj.getCell(2).alignment = { ...(rObj.getCell(2).alignment || {}), horizontal: "left", vertical: "middle" };
+          rObj.getCell(3).alignment = { ...(rObj.getCell(3).alignment || {}), horizontal: "left", vertical: "middle" };
+          rObj.getCell(4).alignment = { ...(rObj.getCell(4).alignment || {}), horizontal: "left", vertical: "middle" };
+          valCell.alignment = { ...(valCell.alignment || {}), horizontal: "right", vertical: "middle" };
+          if (!valCell.numFmt) valCell.numFmt = "#,##0";
+
+          if (item.height) rObj.height = item.height;
+          rObj.commit();
+        }
+
+        // ตัดแถวส่วนเกินท้ายชีตออกให้พอดีกับข้อมูลจริง
+        const finalLastRow = 3 + outputPlan.length - 1;
+        if (wsNam.rowCount > finalLastRow) {
+          wsNam.spliceRows(finalLastRow + 1, wsNam.rowCount - finalLastRow);
+        }
 
         // อัปเดตข้อมูลตัวอย่างบนหน้าเว็บ
         previewStore = {
