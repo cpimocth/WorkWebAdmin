@@ -1161,6 +1161,8 @@ thead th.sticky-product-col{background:#eef9ff!important;color:#173d5d!important
         <article class="cpi-note-card"><div class="cpi-note-card-head"><h3>YoY</h3><button type="button" class="cpi-note-copy" onclick="copyCpiNote('yoy',this)">คัดลอก YoY</button></div><textarea id="cpi-note-yoy" rows="11" readonly aria-label="ข้อความ YoY" spellcheck="false"></textarea></article>
         <article class="cpi-note-card"><div class="cpi-note-card-head"><h3>MoM</h3><button type="button" class="cpi-note-copy" onclick="copyCpiNote('mom',this)">คัดลอก MoM</button></div><textarea id="cpi-note-mom" rows="12" readonly aria-label="ข้อความ MoM" spellcheck="false"></textarea></article>
         <article class="cpi-note-card"><div class="cpi-note-card-head"><h3>AoA</h3><button type="button" class="cpi-note-copy" onclick="copyCpiNote('aoa',this)">คัดลอก AoA</button></div><textarea id="cpi-note-aoa" rows="11" readonly aria-label="ข้อความ AoA" spellcheck="false"></textarea></article>
+        <article class="cpi-note-card"><div class="cpi-note-card-head"><h3>Core CPI</h3><button type="button" class="cpi-note-copy" onclick="copyCpiNote('core',this)">คัดลอก Core CPI</button></div><textarea id="cpi-note-core" rows="8" readonly aria-label="ข้อความดัชนีราคาผู้บริโภคพื้นฐาน" spellcheck="false"></textarea></article>
+        <article class="cpi-note-card"><div class="cpi-note-card-head"><h3>Regional YoY · รายภาค</h3><button type="button" class="cpi-note-copy" onclick="copyCpiNote('regional',this)">คัดลอก รายภาค</button></div><textarea id="cpi-note-regional" rows="8" readonly aria-label="ข้อความอัตราเงินเฟ้อรายภาค" spellcheck="false"></textarea></article>
     </div>
     <p class="cpi-note-foot">หมายเหตุ: — หมายถึงไม่มีข้อมูลจริงจากไฟล์ที่อัปโหลด · นับจำนวนรายการตามค่าอัตราการเปลี่ยนแปลงเช่นเดียวกับกล่องสรุป</p>
 </section>
@@ -7189,13 +7191,58 @@ function buildCpiNote(periodRow,region,metric) {
     }
     return lines.join('\n');
 }
+function cpiNoteMetricValue(row,metric){
+    return row&&row['has_'+metric]!==false&&Number.isFinite(row[metric])?row[metric]:null;
+}
+function cpiNoteDirectionSpaced(rate,space='  '){
+    if(!Number.isFinite(rate))return '—';
+    const d=cpiSummaryDirection(rate);
+    return d.word+space+cpiFmt(Math.abs(rate));
+}
+function buildCpiCoreNote(periodRow,region) {
+    const rows=scopedDb(currentDatasetType).filter(r=>r.p===periodRow.p&&r.region===region);
+    const core=rows.find(r=>isCoreCode(r.code));
+    const report=accumulatedIndexReports.get(accumulatedReportKey(currentDatasetType,region,periodRow,'9300000'));
+    const baseYear=core?.baseYear??periodRow.baseYear??report?.baseYear;
+    const idx=Number.isFinite(core?.idx)&&core.idx>0?core.idx:Number.isFinite(report?.indexCurrent)&&report.indexCurrent>0?report.indexCurrent:null;
+    const prev=previousThaiPeriod(periodRow),lastYear=periodRow.y-1;
+    const periodLabel=monthFull[periodRow.m]+' '+periodRow.y;
+    const prevLabel=monthFull[prev.m]+'  '+prev.y;
+    const months=periodRow.m===1?'ม.ค.':'ม.ค. – '+monthShort[periodRow.m];
+    const yoy=cpiNoteMetricValue(core,'yoy'),mom=cpiNoteMetricValue(core,'mom');
+    const aoa=cpiNoteMetricValue(core,'aoa')??(Number.isFinite(report?.aoa)?report.aoa:null);
+    return [
+        'ดัชนีราคาผู้บริโภคพื้นฐาน เดือน'+periodLabel+' เท่ากับ '+cpiFmt(idx)+' (ปีฐาน '+(baseYear??'—')+' เท่ากับ 100)     ',
+        '(คำนวณจากรายการสินค้าและบริการทั่วไป ยกเว้นอาหารสดและพลังงาน)  ',
+        '',
+        'เทียบกับเดือน'+monthFull[periodRow.m]+'  '+lastYear+'      (YoY) \t'+cpiNoteDirectionSpaced(yoy)+'      ',
+        'เทียบกับเดือน'+prevLabel+'          (MoM) \t'+cpiNoteDirectionSpaced(mom)+'  ',
+        'เทียบกับ (เดือน '+months+') '+lastYear+'    (AoA)         '+cpiNoteDirectionSpaced(aoa)
+    ].join('\n');
+}
+function buildCpiRegionalNote(periodRow){
+    const type=currentDatasetType;
+    const codes=type==='L'?['BL','CL','NL','EL','SL']:type==='U'?['10','CU','NU','EU','SU']:['10','CC','NN','EE','SS'];
+    const labels=['กรุงเทพมหานครและปริมณฑล','ภาคกลาง','ภาคเหนือ','ภาคตะวันออกเฉียงเหนือ','ภาคใต้'];
+    const spacing=['  ',' \t\t    ','\t\t    ','\t    ','\t\t    '];
+    const rows=scopedDb(type).filter(r=>r.p===periodRow.p&&isHeadlineCode(r.code));
+    return ['อัตราการเปลี่ยนแปลงจำแนกรายภาค  เดือน'+monthFull[periodRow.m]+'  '+periodRow.y,
+        ...codes.map((code,i)=>{
+            const row=rows.find(r=>r.region===code);
+            return labels[i]+spacing[i]+cpiNoteDirectionSpaced(cpiNoteMetricValue(row,'yoy'),'    ')+' (YoY)';
+        })
+    ].join('\n');
+}
 function renderCpiNoteView(period,region){
     const row=scopedDb(currentDatasetType).find(r=>r.p===period&&r.region===region&&isHeadlineCode(r.code));
     document.getElementById('cpi-note-context').innerText=row?monthFull[row.m]+' '+row.y+' · '+getRegionLabelTH(region,currentDatasetType)+' · ข้อความพร้อมคัดลอก':'ไม่มีข้อมูลดัชนีรวมในงวด / พื้นที่ที่เลือก';
     for(const m of ['yoy','mom','aoa'])document.getElementById('cpi-note-'+m).value=row?buildCpiNote(row,region,m):'—';
+    const periodRow=row||scopedDb(currentDatasetType).find(r=>r.p===period);
+    document.getElementById('cpi-note-core').value=periodRow?buildCpiCoreNote(periodRow,region):'—';
+    document.getElementById('cpi-note-regional').value=periodRow?buildCpiRegionalNote(periodRow):'—';
 }
 async function copyCpiNote(metric,button){
-    const metrics=metric==='all'?['yoy','mom','aoa']:[metric];
+    const metrics=metric==='all'?['yoy','mom','aoa','core','regional']:[metric];
     const value=metrics.map(m=>document.getElementById('cpi-note-'+m).value).join('\n\n');
     const original=button.innerText;
     let ok=false;
